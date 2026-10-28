@@ -1,0 +1,17 @@
+# Шаг 2: метрики по сохранённым сэмплам → per_problem.parquet + results.json.
+# run_dir — папка прогона или sweep-папка (тогда считаются все прогоны внутри).
+defaults:
+  - metrics: default
+  - encoder@encoder: embeddinggemma2
+  - encoder@rpd_encoder: embeddinggemma2
+  - _self_
+
+run_dir: ???
+
+hydra:
+  run:
+    dir: ${run_dir}
+  # .hydra/ уже занят конфигом семплирования — кладём конфиг оценки рядом
+  output_subdir: .hydra_evaluate
+  job:
+    chdir: false

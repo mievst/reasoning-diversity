@@ -1,0 +1,49 @@
+# Шаг 1 (docs/plans/01-diversity-vs-potential.md): Div-Equ и энтропия против Potential@k.
+#
+# Репликация статьи: k = 16, первые 16 сэмплов, pass@1 по жадному ответу.
+# Наши проверки устойчивости (n = 64):
+#   - разнообразие и цель по непересекающимся сэмплам (0–32 и 32–64) — без общего шума;
+#   - только дописанные ответы (subset: complete) — без влияния зацикленных/обрезанных;
+#   - gain@k = pass@k − pass@1 — цель для уровня задач (Potential@k там вырождается в pass@k).
+
+# --- Цели ---
+pass_at_1: {_target_: reasoning_diversity.metrics.capability.PassAtK, k: 1}
+pass_at_16: {_target_: reasoning_diversity.metrics.capability.PassAtK, k: 16, num_samples: 16}
+pass_at_64: {_target_: reasoning_diversity.metrics.capability.PassAtK, k: 64}
+potential_16:
+  _target_: reasoning_diversity.metrics.capability.PotentialAtK
+  k: 16
+  num_samples: 16
+  pass1: greedy
+potential_16_sampled:
+  _target_: reasoning_diversity.metrics.capability.PotentialAtK
+  k: 16
+  pass1: sampled
+gain_16: {_target_: reasoning_diversity.metrics.capability.GainAtK, k: 16}
+gain_16_split:
+  _target_: reasoning_diversity.metrics.capability.GainAtK
+  k: 16
+  offset: 32
+  num_samples: 32
+answer_rate: {_target_: reasoning_diversity.metrics.capability.AnswerRate}
+
+# --- Разнообразие: как в статье ---
+div_equ_16: {_target_: reasoning_diversity.metrics.diversity.DivEqu, num_samples: 16}
+entropy_16: {_target_: reasoning_diversity.metrics.diversity.TokenEntropy, num_samples: 16}
+entropy_16_correct:
+  _target_: reasoning_diversity.metrics.diversity.TokenEntropy
+  num_samples: 16
+  subset: correct
+
+# --- Разнообразие: по первой половине сэмплов (цель — по второй) ---
+div_equ_split: {_target_: reasoning_diversity.metrics.diversity.DivEqu, num_samples: 32}
+entropy_split: {_target_: reasoning_diversity.metrics.diversity.TokenEntropy, num_samples: 32}
+
+# --- Разнообразие: только дописанные ответы ---
+div_equ_complete: {_target_: reasoning_diversity.metrics.diversity.DivEqu, subset: complete}
+entropy_complete: {_target_: reasoning_diversity.metrics.diversity.TokenEntropy, subset: complete}
+entropy_correct: {_target_: reasoning_diversity.metrics.diversity.TokenEntropy, subset: correct}
+
+# --- Дешёвые текстовые меры — на будущее (вариант 1) ---
+distinct_2: {_target_: reasoning_diversity.metrics.diversity.DistinctN, n: 2}
+pairwise_ngram_2: {_target_: reasoning_diversity.metrics.diversity.PairwiseNgram, n: 2}

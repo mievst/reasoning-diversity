@@ -1,0 +1,8 @@
+_target_: reasoning_diversity.benchmarks.HFBenchmark
+name: aime24
+path: HuggingFaceH4/aime_2024
+split: train
+question_field: problem
+answer_field: answer
+id_field: id
+limit: null

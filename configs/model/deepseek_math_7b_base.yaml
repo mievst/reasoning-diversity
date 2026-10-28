@@ -1,0 +1,12 @@
+defaults:
+  - /prompt: boxed_plain
+  - _self_
+
+name: deepseek_math_7b_base
+name_or_path: deepseek-ai/deepseek-math-7b-base
+family: deepseek-math-7b   # линия обучения: модели одной семьи сравниваем между собой
+stage: base
+dtype: bfloat16
+max_model_len: 4096
+max_new_tokens: 3072
+gpu_memory_utilization: 0.9

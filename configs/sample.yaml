@@ -1,0 +1,34 @@
+# Шаг 1: семплирование (GPU). Эксперимент целиком: uv run rd-sample experiment=dapo_debug
+defaults:
+  - benchmark: math500
+  - model: qwen3_0.6b_base   # модель подтягивает свой prompt (model.prompt)
+  - sampling: default
+  - greedy: null             # greedy=enabled — ещё жадный проход для pass@1 (Potential@k)
+  - grader: math_verify
+  - _self_
+  - experiment: null
+
+name: ${benchmark.name}_${model.name}
+seed: 0
+
+engine:
+  _target_: reasoning_diversity.engine.VLLMEngine
+  model: ${model.name_or_path}
+  dtype: ${model.dtype}
+  max_model_len: ${model.max_model_len}
+  gpu_memory_utilization: ${model.gpu_memory_utilization}
+  seed: ${seed}
+  # Что меряет энтропия (mean_nll): processed_logprobs — энтропия распределения, из которого
+  # реально сэмплируем (с температурой и top-p/top-k), согласовано с Div-Equ на тех же сэмплах.
+  # raw_logprobs — распределение модели до температуры (при T != 1 это кросс-энтропия).
+  logprobs_mode: processed_logprobs
+  extra_args: ${oc.select:model.engine_args,null}   # доп. аргументы vllm.LLM из конфига модели
+
+hydra:
+  run:
+    dir: experiments/${now:%Y-%m-%d_%H-%M-%S}_${name}
+  sweep:
+    dir: experiments/${now:%Y-%m-%d_%H-%M-%S}_sweep_${benchmark.name}
+    subdir: ${model.name}
+  job:
+    chdir: false

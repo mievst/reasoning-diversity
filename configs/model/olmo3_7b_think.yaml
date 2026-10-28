@@ -1,0 +1,12 @@
+defaults:
+  - /prompt: boxed_chat
+  - _self_
+
+name: olmo3_7b_think
+name_or_path: allenai/Olmo-3-7B-Think
+family: olmo3-7b   # линия обучения: модели одной семьи сравниваем между собой
+stage: sft+dpo+rl-think
+dtype: bfloat16
+max_model_len: 18432
+max_new_tokens: 16384
+gpu_memory_utilization: 0.9

@@ -1,0 +1,2 @@
+_target_: reasoning_diversity.grading.MathVerifyGrader
+timeout: 5

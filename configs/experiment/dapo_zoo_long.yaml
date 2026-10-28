@@ -1,0 +1,14 @@
+# @package _global_
+# Модели с длинными рассуждениями (до 16K токенов на ответ) — на порядок дороже, поэтому
+# отдельно. Пара R1-Distill-1.5B → DeepScaleR — RL поверх дистилляции.
+defaults:
+  - override /sampling: dapo
+  - override /greedy: enabled
+
+hydra:
+  mode: MULTIRUN
+  sweeper:
+    params:
+      model: r1_distill_qwen_1.5b,deepscaler_1.5b,r1_distill_qwen_7b,olmo3_7b_think,qwen3_4b_think
+  sweep:
+    dir: experiments/${now:%Y-%m-%d_%H-%M-%S}_dapo_zoo_long

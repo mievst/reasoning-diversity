@@ -1,0 +1,8 @@
+# Шаблон Qwen-Math: системное сообщение + chat template. С ним обучались
+# Qwen2.5-Math-*-Instruct, Oat-Zero (см. карточку модели), SimpleRL-Zoo.
+# template проходит через str.format, system — нет (скобки в нём одинарные)
+_target_: reasoning_diversity.prompts.PromptTemplate
+template: "{question}"
+system: "Please reason step by step, and put your final answer within \\boxed{}."
+use_chat_template: true
+chat_template_kwargs: ${oc.select:model.chat_template_kwargs,null}

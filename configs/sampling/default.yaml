@@ -1,0 +1,8 @@
+# Основной проход: n сэмплов на задачу. n >= max(k) в метриках pass@k / Potential@k
+_target_: reasoning_diversity.engine.SamplingConfig
+n: 16
+temperature: 1.0
+top_p: 1.0
+top_k: -1
+max_new_tokens: ${model.max_new_tokens}
+logprobs: 0   # logprob сэмплированного токена → энтропия (mean_nll)

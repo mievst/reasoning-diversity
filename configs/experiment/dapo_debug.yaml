@@ -1,0 +1,27 @@
+# @package _global_
+# Отладка шага 1 на GPU 4 GB (свободно ~3.2 GB — 1.5B в bf16 уже не влезает):
+# пара база → пост-трейн одной семьи. Цель — проверить пайплайн, не статистика:
+# на ноутбучной GPU ~300 ток/с, поэтому 30 задач и ответы до 2048 токенов (~1 ч на всё).
+#   uv run rd-sample experiment=dapo_debug
+#   uv run rd-evaluate run_dir=<sweep-папка> metrics=dapo ~metrics.embedding ~metrics.rpd
+#   uv run rd-correlate root=<sweep-папка>
+defaults:
+  - override /sampling: dapo
+  - override /greedy: enabled
+
+benchmark:
+  limit: 30
+sampling:
+  n: 16
+model:
+  max_new_tokens: 2048
+  gpu_memory_utilization: 0.75   # vLLM требует, чтобы столько было свободно при старте
+  engine_args: {enforce_eager: true, max_num_seqs: 64}   # 4 GB VRAM: без CUDA-графов
+
+hydra:
+  mode: MULTIRUN
+  sweeper:
+    params:
+      model: qwen3_0.6b_base,qwen3_0.6b
+  sweep:
+    dir: experiments/${now:%Y-%m-%d_%H-%M-%S}_dapo_debug

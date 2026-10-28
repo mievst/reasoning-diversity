@@ -1,0 +1,12 @@
+defaults:
+  - /prompt: boxed_plain
+  - _self_
+
+name: llama3.1_8b_base
+name_or_path: meta-llama/Llama-3.1-8B
+family: llama3.1-8b   # линия обучения: модели одной семьи сравниваем между собой
+stage: base
+dtype: bfloat16
+max_model_len: 8192
+max_new_tokens: 4096
+gpu_memory_utilization: 0.9

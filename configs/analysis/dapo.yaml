@@ -1,0 +1,28 @@
+_target_: reasoning_diversity.analysis.CorrelationAnalysis
+# Предикторы: как в статье (@16), по половине сэмплов (@32), только по дописанным
+x:
+  - div_equ@16
+  - entropy@16
+  - entropy@16_correct
+  - div_equ@32
+  - entropy@32
+  - div_equ_complete
+  - entropy_complete
+  - entropy_correct
+  - distinct_2
+  - pairwise_ngram_2
+# Цели по моделям
+y: [potential@16_n16, potential@16_sampled, pass@16_n16, gain@16, gain@16_n32:64]
+# Цели по задачам: Potential@k у задачи вырождается в pass@k, поэтому — прирост gain@k;
+# gain@16_n32:64 считается по другим сэмплам, чем предикторы @32
+per_problem_y: [gain@16_n32:64, gain@16]
+# Частные корреляции: зацикленные/обрезанные ответы — смешивающий фактор
+controls: [truncated_frac]
+groups:
+  all: null
+  strong: {column: greedy_accuracy, min: 0.4}   # «сильные» модели, как в статье
+  formatted: {column: answer_rate, min: 0.9}     # модели, которые держат формат ответа
+bootstrap: 2000
+seed: 0
+per_problem: true
+plots: true

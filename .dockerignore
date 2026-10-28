@@ -1,0 +1,15 @@
+.git
+.venv
+**/__pycache__
+.pytest_cache
+.ruff_cache
+.ipynb_checkpoints
+.env
+data
+checkpoints
+experiments
+wandb
+mlruns
+outputs
+papers
+notebooks

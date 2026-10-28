@@ -1,0 +1,13 @@
+# Шаг 3: корреляции метрик по набору прогонов (обычно sweep-папка эксперимента).
+defaults:
+  - analysis: dapo
+  - _self_
+
+root: ???
+
+hydra:
+  run:
+    dir: ${root}/analysis
+  output_subdir: .hydra
+  job:
+    chdir: false

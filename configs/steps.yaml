@@ -1,0 +1,35 @@
+# Шаг 1.5 (GPU, только для RPD): сведение сэмплов к шагам → steps.jsonl.
+# Протокол авторов RPD (04_generate_summary.py): Qwen3-14B, T = 0.1, top_p = 0.95, 2048 токенов.
+defaults:
+  - model: qwen3_14b
+  - _self_
+
+run_dir: ???
+seed: 0
+
+extractor:
+  _target_: reasoning_diversity.steps.StepExtractor
+  engine:
+    _target_: reasoning_diversity.engine.VLLMEngine
+    model: ${model.name_or_path}
+    dtype: ${model.dtype}
+    max_model_len: ${model.max_model_len}
+    gpu_memory_utilization: ${model.gpu_memory_utilization}
+    seed: ${seed}
+    extra_args: ${oc.select:model.engine_args,null}
+  sampling:
+    _target_: reasoning_diversity.engine.SamplingConfig
+    n: 1
+    temperature: 0.1
+    top_p: 0.95
+    max_new_tokens: 2048
+    logprobs: null
+  enable_thinking: null  # дефолт chat template, как у авторов (у Qwen3 thinking включён)
+  skip_truncated: true   # обрезанные решения не размечаем (авторы отфильтровывали неполные)
+
+hydra:
+  run:
+    dir: ${run_dir}
+  output_subdir: .hydra_steps
+  job:
+    chdir: false

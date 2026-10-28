@@ -1,0 +1,12 @@
+defaults:
+  - /prompt: boxed_plain
+  - _self_
+
+name: olmo3_7b_base
+name_or_path: allenai/Olmo-3-1025-7B
+family: olmo3-7b   # линия обучения: модели одной семьи сравниваем между собой
+stage: base
+dtype: bfloat16
+max_model_len: 8192
+max_new_tokens: 4096
+gpu_memory_utilization: 0.9

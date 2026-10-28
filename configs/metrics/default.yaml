@@ -1,0 +1,17 @@
+# Набор метрик: ключ — короткий id (для overrides: ~metrics.embedding, metrics.rpd.tie=mean),
+# значение — класс метрики. Метрика без нужных артефактов прогона пропускается.
+pass_at_1: {_target_: reasoning_diversity.metrics.capability.PassAtK, k: 1}
+pass_at_16: {_target_: reasoning_diversity.metrics.capability.PassAtK, k: 16}
+entropy: {_target_: reasoning_diversity.metrics.diversity.TokenEntropy}
+entropy_correct: {_target_: reasoning_diversity.metrics.diversity.TokenEntropy, subset: correct}
+div_equ: {_target_: reasoning_diversity.metrics.diversity.DivEqu}
+distinct_2: {_target_: reasoning_diversity.metrics.diversity.DistinctN, n: 2}
+pairwise_ngram_2: {_target_: reasoning_diversity.metrics.diversity.PairwiseNgram, n: 2}
+embedding:
+  _target_: reasoning_diversity.metrics.diversity.EmbeddingCosine
+  encoder: ${encoder}
+rpd:
+  _target_: reasoning_diversity.metrics.diversity.RPD
+  encoder: ${rpd_encoder}
+  tie: first        # как в коде авторов; mean — симметричный вариант
+  aggregate: score

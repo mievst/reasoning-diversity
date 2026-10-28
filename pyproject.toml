@@ -1,0 +1,79 @@
+[project]
+name = "reasoning-diversity"
+version = "0.1.0"
+description = "ШАД, ресерч-проект: разнообразие рассуждений LLM при обучении (SFT / RLVR)"
+authors = [
+    {name = "Evstifeev Mikhail", email = "mievstifieiev1999@gmail.com"}
+]
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "datasets>=5.1.0",
+    "hydra-core>=1.3.7",
+    "math-verify>=0.9.0",
+    "matplotlib>=3.11.2",
+    "numpy>=2.0",
+    "pandas>=3.0.6",
+    "pyarrow>=26.0.0",
+    "scipy>=1.18.1",
+]
+
+[project.scripts]
+rd-sample = "reasoning_diversity.cli.sample:main"
+rd-steps = "reasoning_diversity.cli.steps:main"
+rd-evaluate = "reasoning_diversity.cli.evaluate:main"
+rd-correlate = "reasoning_diversity.cli.correlate:main"
+
+# gpu: vLLM (только Linux — ставится в контейнере) и энкодер эмбеддингов.
+# Стек для RL (verl / TRL) добавим после встречи с куратором.
+[dependency-groups]
+dev = [
+    "ruff>=0.17.1",
+    "ty>=0.0.90",
+    "pytest>=8.4",
+    "pre-commit>=4.3",
+    "ipykernel>=6.29",
+]
+gpu = [
+    "sentence-transformers[image]>=6.1.0",  # [image]: процессору EmbeddingGemma 2 нужен PIL
+    "vllm>=0.32.0 ; sys_platform == 'linux'",
+]
+
+[build-system]
+requires = ["uv_build>=0.11.0,<0.12"]
+build-backend = "uv_build"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "F",    # pyflakes
+    "I",    # isort
+    "N",    # naming
+    "W",    # pycodestyle warnings
+    "UP",   # pyupgrade
+    "D",    # pydocstyle
+    "SIM",  # code simplification
+    "C4",   # comprehensions
+    "ARG",  # unused arguments
+    "PT",   # pytest
+    "RUF",  # ruff-specific
+]
+# Комментарии и докстринги пишем по-русски
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["D"]
+"tests/*.py" = ["D"]
+"notebooks/*" = ["D", "E402"]
+# Промпт авторов RPD скопирован дословно — строки не переносим
+"src/reasoning_diversity/rpd_prompt.py" = ["E501"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

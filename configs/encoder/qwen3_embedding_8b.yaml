@@ -1,0 +1,7 @@
+# Как в статье RPD (~16 GB); без промпта
+_target_: reasoning_diversity.metrics.embedding.SentenceEncoder
+model: Qwen/Qwen3-Embedding-8B
+prompt_name: null
+max_seq_length: 8192
+dtype: bfloat16
+batch_size: 8

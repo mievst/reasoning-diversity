@@ -1,0 +1,37 @@
+analysis:
+  _target_: reasoning_diversity.analysis.CorrelationAnalysis
+  x:
+  - div_equ@16
+  - entropy@16
+  - entropy@16_correct
+  - div_equ@32
+  - entropy@32
+  - div_equ_complete
+  - entropy_complete
+  - entropy_correct
+  - distinct_2
+  - pairwise_ngram_2
+  'y':
+  - potential@16_n16
+  - potential@16_sampled
+  - pass@16_n16
+  - gain@16
+  - gain@16_n32:64
+  per_problem_y:
+  - gain@16_n32:64
+  - gain@16
+  controls:
+  - truncated_frac
+  groups:
+    all: null
+    strong:
+      column: greedy_accuracy
+      min: 0.4
+    formatted:
+      column: answer_rate
+      min: 0.9
+  bootstrap: 2000
+  seed: 0
+  per_problem: true
+  plots: true
+root: experiments/2026-10-23_22-46-10_dapo_debug

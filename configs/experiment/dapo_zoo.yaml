@@ -1,0 +1,21 @@
+# @package _global_
+# Шаг 1 целиком: 21 модель из 6 линий обучения (база → SFT → RL), 1.5–8B, MATH500.
+# Линии с парами «до/после RL» нужны, чтобы потом изучать и сам эффект RL, а не только
+# различия между моделями. Длинные рассуждения — отдельно (dapo_zoo_long).
+defaults:
+  - override /sampling: dapo
+  - override /greedy: enabled
+
+hydra:
+  mode: MULTIRUN
+  sweeper:
+    params:
+      model: >-
+        qwen2.5_math_1.5b,qwen2.5_math_1.5b_instruct,qwen2.5_math_1.5b_oat_zero,
+        qwen2.5_math_7b,qwen2.5_math_7b_instruct,qwen2.5_math_7b_simplerl_zoo,qwen2.5_math_7b_oat_zero,
+        deepseek_math_7b_base,deepseek_math_7b_instruct,deepseek_math_7b_rl,
+        qwen3_1.7b_base,qwen3_1.7b,qwen3_4b_base,qwen3_4b_nothink,qwen3_8b_base,qwen3_8b_nothink,
+        olmo3_7b_base,olmo3_7b_rl_zero_math,olmo3_7b_instruct,
+        llama3.1_8b_base,llama3.1_8b_instruct
+  sweep:
+    dir: experiments/${now:%Y-%m-%d_%H-%M-%S}_dapo_zoo

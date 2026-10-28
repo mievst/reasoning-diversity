@@ -1,0 +1,8 @@
+# Инструкция в сообщении пользователя + chat template (R1-Distill, Instruct-модели)
+_target_: reasoning_diversity.prompts.PromptTemplate
+template: |-
+  {question}
+  Please reason step by step, and put your final answer within \boxed{{}}.
+system: null
+use_chat_template: true
+chat_template_kwargs: ${oc.select:model.chat_template_kwargs,null}

@@ -1,0 +1,18 @@
+{
+  "git_commit": null,
+  "model": "qwen3_0.6b_base",
+  "model_path": "Qwen/Qwen3-0.6B-Base",
+  "family": "qwen3-0.6b",
+  "stage": "base",
+  "benchmark": "math500",
+  "num_problems": 30,
+  "sampling": {
+    "_target_": "reasoning_diversity.engine.SamplingConfig",
+    "n": 16,
+    "temperature": 0.9,
+    "top_p": 1.0,
+    "top_k": -1,
+    "max_new_tokens": 2048,
+    "logprobs": 0
+  }
+}

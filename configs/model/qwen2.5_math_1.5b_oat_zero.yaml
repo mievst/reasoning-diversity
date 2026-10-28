@@ -1,0 +1,12 @@
+defaults:
+  - /prompt: qwen_math_cot
+  - _self_
+
+name: qwen2.5_math_1.5b_oat_zero
+name_or_path: sail/Qwen2.5-Math-1.5B-Oat-Zero
+family: qwen2.5-math-1.5b   # линия обучения: модели одной семьи сравниваем между собой
+stage: rl-zero
+dtype: bfloat16
+max_model_len: 4096
+max_new_tokens: 3072
+gpu_memory_utilization: 0.9

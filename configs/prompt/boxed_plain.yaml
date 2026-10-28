@@ -1,0 +1,8 @@
+# Без chat template — для базовых моделей, у которых его нет
+_target_: reasoning_diversity.prompts.PromptTemplate
+template: |-
+  Question: {question}
+  Please reason step by step, and put your final answer within \boxed{{}}.
+  Answer:
+system: null
+use_chat_template: false

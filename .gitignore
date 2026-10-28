@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+dist/
+build/
+*.egg-info/
+
+# Tests / tooling
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environments (uv.lock НЕ игнорируем — он нужен для воспроизводимости)
+.venv/
+.env
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Data & model weights
+data/
+*.pt
+*.pth
+*.safetensors
+*.bin
+checkpoints/
+
+# Experiment tracking
+wandb/
+mlruns/
+outputs/
+
+# Эксперименты: коммитим конфиг, заметки и итоговые метрики, а не сырые логи и сэмплы
+experiments/**/logs/
+experiments/**/samples/
+experiments/**/*.log
+experiments/**/*.jsonl
+
+# Отладочные прогоны (make smoke)
+experiments/*_smoke/

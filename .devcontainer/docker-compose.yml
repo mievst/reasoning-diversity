@@ -1,0 +1,29 @@
+services:
+  dev:
+    build:
+      context: ..
+      dockerfile: Dockerfile.dev
+    image: reasoning-diversity-dev:latest
+    volumes:
+      - ..:/workspace:cached
+      - venv:/opt/venv
+      - uv-cache:/home/ubuntu/.cache/uv
+      - hf-cache:/home/ubuntu/.cache/huggingface
+    command: sleep infinity
+    # torch DataLoader / vLLM активно используют shared memory
+    ipc: host
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    env_file:
+      - path: ../.env
+        required: false
+
+volumes:
+  venv:
+  uv-cache:
+  hf-cache:

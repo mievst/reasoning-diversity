@@ -1,0 +1,13 @@
+defaults:
+  - /prompt: boxed_chat
+  - _self_
+
+name: qwen3_4b_think
+name_or_path: Qwen/Qwen3-4B
+family: qwen3-4b   # линия обучения: модели одной семьи сравниваем между собой
+stage: post-trained-think
+dtype: bfloat16
+max_model_len: 18432
+max_new_tokens: 16384
+gpu_memory_utilization: 0.9
+chat_template_kwargs: {enable_thinking: true}

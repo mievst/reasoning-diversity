@@ -1,0 +1,12 @@
+defaults:
+  - /prompt: boxed_chat
+  - _self_
+
+name: deepscaler_1.5b
+name_or_path: agentica-org/DeepScaleR-1.5B-Preview
+family: r1-distill-qwen-1.5b   # линия обучения: модели одной семьи сравниваем между собой
+stage: distill+rl
+dtype: bfloat16
+max_model_len: 18432
+max_new_tokens: 16384
+gpu_memory_utilization: 0.9

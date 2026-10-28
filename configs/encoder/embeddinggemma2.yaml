@@ -1,0 +1,7 @@
+# EmbeddingGemma 2: окно 8K, промпт задачи — префикс
+_target_: reasoning_diversity.metrics.embedding.SentenceEncoder
+model: google/embeddinggemma-2
+prompt_name: SentenceSimilarity
+max_seq_length: 8192
+dtype: bfloat16
+batch_size: 8
