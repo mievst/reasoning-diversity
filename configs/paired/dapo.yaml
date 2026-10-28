@@ -1,0 +1,27 @@
+# Вопрос А: схлопывает ли RL разнообразие — пары «до → после» внутри линии обучения.
+# Пары строятся по family/stage из карточек моделей: опора — первая найденная стадия из
+# reference_stages, с ней сравниваются остальные модели семьи. Явные пары — pairs: [[до, после], ...]
+_target_: reasoning_diversity.analysis.PairedComparison
+metrics:
+  # возможности
+  - pass@1
+  - pass@16_n16
+  - potential@16_n16
+  - gain@16
+  - answer_rate
+  # разнообразие
+  - div_equ@16
+  - div_equ_complete
+  - entropy@16
+  - entropy_complete
+  - entropy@16_correct
+  - distinct_2
+  - pairwise_ngram_2
+  # длина: RL обычно меняет и её, и долю обрезанных
+  - mean_num_tokens
+  - truncated_frac
+reference_stages: [base, distill]
+pairs: null
+bootstrap: 2000
+seed: 0
+plots: true

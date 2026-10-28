@@ -98,6 +98,7 @@ def test_other_configs_compose() -> None:
     assert steps.extractor.sampling.temperature == pytest.approx(0.1)
     correlate = _compose("correlate", ["root=/tmp/run"])
     assert "potential@16_n16" in correlate.analysis.y
+    assert "div_equ@16" in correlate.paired.metrics
 
 
 def test_prompt_override_without_chat_template() -> None:
@@ -117,8 +118,10 @@ def test_qwen_math_prompt_fields() -> None:
 def test_metric_names_match_analysis() -> None:
     metrics = instantiate(_compose("evaluate", ["run_dir=/tmp/run", "metrics=dapo"]).metrics)
     names = {m.name for m in metrics.values()}
-    analysis = _compose("correlate", ["root=/tmp/run"]).analysis
-    assert set(analysis.x) | set(analysis.y) <= names
+    correlate = _compose("correlate", ["root=/tmp/run"])
+    assert set(correlate.analysis.x) | set(correlate.analysis.y) <= names
+    # Метрики парного разбора: из набора dapo + пер-задачные колонки Evaluator
+    assert set(correlate.paired.metrics) <= names | {"mean_num_tokens", "truncated_frac"}
 
 
 def test_evaluate_run(tmp_path: Path, records: list[ProblemSamples]) -> None:

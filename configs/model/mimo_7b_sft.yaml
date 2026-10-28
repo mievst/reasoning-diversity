@@ -1,0 +1,12 @@
+defaults:
+  - /prompt: boxed_chat
+  - _self_
+
+name: mimo_7b_sft
+name_or_path: XiaomiMiMo/MiMo-7B-SFT
+family: mimo-7b   # линия обучения: модели одной семьи сравниваем между собой
+stage: sft
+dtype: bfloat16
+max_model_len: 18432
+max_new_tokens: 16384
+gpu_memory_utilization: 0.9

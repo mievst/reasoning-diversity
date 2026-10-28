@@ -1,12 +1,15 @@
-"""Корреляции метрик разнообразия с метриками возможностей по набору прогонов.
+"""Анализ набора прогонов: два вопроса проекта на одних и тех же сэмплах.
 
-Два уровня:
+Вопрос Б — **предсказывает ли разнообразие потенциал RL** (CorrelationAnalysis):
 
-- **по моделям** — точка = прогон (модель), значения из results.json; как в
+- по моделям — точка = прогон (модель), значения из results.json; как в
   Diversity-Aware PO (Div-Equ ↔ Potential@16 по 12 моделям, отдельно «сильные» с
   Pass@1 > 0.4). Точек мало, поэтому к каждому коэффициенту — бутстреп-интервал;
-- **по задачам внутри модели** — точка = задача, значения из per_problem.parquet;
-  Spearman для каждой модели отдельно.
+- по задачам внутри модели — точка = задача, значения из per_problem.parquet.
+
+Вопрос А — **схлопывает ли RL разнообразие** (PairedComparison): пары «до → после»
+внутри одной линии обучения (``family`` / ``stage`` из карточки модели), разница
+метрик с парным бутстрепом по задачам.
 """
 
 import json
@@ -20,9 +23,33 @@ from scipy import stats
 log = logging.getLogger(__name__)
 
 
-def find_runs(root: str | Path) -> list[Path]:
-    """Папки прогонов (с results.json) внутри ``root``, включая сам ``root``."""
-    return sorted(p.parent for p in Path(root).rglob("results.json"))
+def find_runs(root: str | Path | list) -> list[Path]:
+    """Папки прогонов (с results.json) внутри ``root`` (одна папка или список)."""
+    roots = [root] if isinstance(root, str | Path) else list(root)
+    return sorted({p.parent for r in roots for p in Path(r).rglob("results.json")})
+
+
+def collect_runs(runs: list[Path]) -> pd.DataFrame:
+    """Таблица «прогон × метрики» из results.json и meta.json (модель, семья, стадия)."""
+    rows = []
+    for run in runs:
+        summary = json.loads((run / "results.json").read_text(encoding="utf-8"))
+        meta_path = run / "meta.json"
+        meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
+        row = {
+            "run": str(run),
+            "model": meta.get("model", run.name),
+            "family": meta.get("family"),
+            "stage": meta.get("stage"),
+        }
+        row.update({k: v for k, v in summary.items() if isinstance(v, int | float)})
+        row.update(summary.get("metrics", {}))
+        rows.append(row)
+    table = pd.DataFrame(rows)
+    # Метрика, не определённая для прогона, приходит как null → NaN
+    numeric = [c for c in table.columns if c not in ("run", "model", "family", "stage")]
+    table[numeric] = table[numeric].apply(pd.to_numeric, errors="coerce")
+    return table
 
 
 def _residualize(v: np.ndarray, z: np.ndarray | None) -> np.ndarray:
@@ -136,21 +163,8 @@ class CorrelationAnalysis:
 
     @staticmethod
     def collect(runs: list[Path]) -> pd.DataFrame:
-        """Таблица «прогон × метрики» из results.json и meta.json."""
-        rows = []
-        for run in runs:
-            summary = json.loads((run / "results.json").read_text(encoding="utf-8"))
-            meta_path = run / "meta.json"
-            meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
-            row = {"run": str(run), "model": meta.get("model", run.name)}
-            row.update({k: v for k, v in summary.items() if isinstance(v, int | float)})
-            row.update(summary.get("metrics", {}))
-            rows.append(row)
-        table = pd.DataFrame(rows)
-        # Метрика, не определённая для прогона, приходит как null → NaN
-        numeric = [c for c in table.columns if c not in ("run", "model")]
-        table[numeric] = table[numeric].apply(pd.to_numeric, errors="coerce")
-        return table
+        """Таблица «прогон × метрики» (см. ``collect_runs``)."""
+        return collect_runs(runs)
 
     def _select(self, table: pd.DataFrame, group: dict | None) -> pd.DataFrame:
         if group is None:
@@ -229,7 +243,7 @@ class CorrelationAnalysis:
                 fig.savefig(out_dir / f"{x}__vs__{y}.png".replace("@", "_at_"), dpi=150)
                 plt.close(fig)
 
-    def run(self, root: str | Path, out_dir: str | Path) -> pd.DataFrame:
+    def run(self, root: str | Path | list, out_dir: str | Path) -> pd.DataFrame:
         """Собрать прогоны из ``root``, посчитать и сохранить всё в ``out_dir``."""
         out_dir = Path(out_dir)
         out_dir.mkdir(parents=True, exist_ok=True)
@@ -247,4 +261,168 @@ class CorrelationAnalysis:
             )
         if self.plots:
             self.plot(table, out_dir)
+        return result
+
+
+def _wmean(values: np.ndarray, weights: np.ndarray) -> float:
+    mask = ~np.isnan(values) & (weights > 0)
+    if not mask.any():
+        return float("nan")
+    return float(np.sum(values[mask] * weights[mask]) / np.sum(weights[mask]))
+
+
+class PairedComparison:
+    """Вопрос А: как меняются метрики от стадии к стадии внутри одной линии обучения.
+
+    Пары берутся из ``pairs`` (явно, по именам моделей) или автоматически: в каждой
+    семье (``family`` из карточки модели) опорная модель — первая найденная стадия из
+    ``reference_stages``, с ней сравниваются все остальные модели семьи. Разница
+    ``после − до`` считается по общим задачам; интервал — парный бутстреп по задачам
+    (одни и те же задачи у обеих моделей), с весами метрики, если они есть
+    (например, у Potential@k).
+
+    Args:
+        metrics: Метрики (колонки per_problem.parquet), например ``div_equ@16``.
+        reference_stages: Стадии-опоры в порядке приоритета.
+        pairs: Явные пары ``[до, после]`` по именам моделей; если заданы — только они.
+        bootstrap: Число бутстреп-выборок задач.
+        seed: Сид бутстрепа.
+        level: Уровень интервалов.
+        plots: Рисовать ли графики разниц по метрикам.
+    """
+
+    def __init__(
+        self,
+        metrics: list[str],
+        reference_stages: list[str] | None = None,
+        pairs: list[list[str]] | None = None,
+        bootstrap: int = 2000,
+        seed: int = 0,
+        level: float = 0.95,
+        plots: bool = True,
+    ) -> None:
+        """Задать метрики и способ составления пар."""
+        self.metrics = list(metrics)
+        self.reference_stages = list(reference_stages or ["base"])
+        self.pairs = [list(p) for p in pairs] if pairs else None
+        self.bootstrap = bootstrap
+        self.seed = seed
+        self.level = level
+        self.plots = plots
+
+    def find_pairs(self, table: pd.DataFrame) -> list[tuple[pd.Series, pd.Series]]:
+        """Пары строк таблицы прогонов (до, после)."""
+        by_model = {row["model"]: row for _, row in table.iterrows()}
+        if self.pairs is not None:
+            missing = {m for pair in self.pairs for m in pair} - by_model.keys()
+            if missing:
+                log.warning("Нет прогонов для моделей из pairs: %s", sorted(missing))
+            return [
+                (by_model[a], by_model[b]) for a, b in self.pairs if a in by_model and b in by_model
+            ]
+        result = []
+        for _, family in table.dropna(subset=["family"]).groupby("family", sort=True):
+            reference = None
+            for stage in self.reference_stages:
+                candidates = family[family["stage"] == stage]
+                if len(candidates):
+                    reference = candidates.iloc[0]
+                    break
+            if reference is None:
+                continue
+            for _, row in family.iterrows():
+                if row["model"] != reference["model"]:
+                    result.append((reference, row))
+        return result
+
+    def _delta(self, before: pd.DataFrame, after: pd.DataFrame, metric: str) -> dict:
+        merged = before.merge(after, on="problem_id", suffixes=("_a", "_b"))
+        a = merged[f"{metric}_a"].to_numpy(dtype=float)
+        b = merged[f"{metric}_b"].to_numpy(dtype=float)
+        weight = f"{metric}__weight"
+        wa = merged[f"{weight}_a"].to_numpy(dtype=float) if f"{weight}_a" in merged else None
+        wb = merged[f"{weight}_b"].to_numpy(dtype=float) if f"{weight}_b" in merged else None
+        wa = np.ones(len(a)) if wa is None else wa
+        wb = np.ones(len(b)) if wb is None else wb
+
+        def stat(idx: np.ndarray) -> tuple[float, float]:
+            return _wmean(a[idx], wa[idx]), _wmean(b[idx], wb[idx])
+
+        before_value, after_value = stat(np.arange(len(a)))
+        result = {
+            "n_problems": len(a),
+            "before_value": before_value,
+            "after_value": after_value,
+            "delta": after_value - before_value,
+        }
+        if self.bootstrap and len(a) >= 3:
+            rng = np.random.default_rng(self.seed)
+            deltas = []
+            for _ in range(self.bootstrap):
+                x, y = stat(rng.integers(0, len(a), len(a)))
+                deltas.append(y - x)
+            values = np.array(deltas)
+            values = values[~np.isnan(values)]
+            alpha = (1 - self.level) / 2
+            lo, hi = np.quantile(values, [alpha, 1 - alpha]) if len(values) else (np.nan, np.nan)
+            result["delta_lo"], result["delta_hi"] = float(lo), float(hi)
+        return result
+
+    def compare(self, table: pd.DataFrame) -> pd.DataFrame:
+        """Разницы метрик для всех пар."""
+        rows = []
+        for before, after in self.find_pairs(table):
+            problems_a = pd.read_parquet(Path(before["run"]) / "per_problem.parquet")
+            problems_b = pd.read_parquet(Path(after["run"]) / "per_problem.parquet")
+            for metric in self.metrics:
+                if metric not in problems_a or metric not in problems_b:
+                    continue
+                rows.append(
+                    {
+                        "family": before["family"],
+                        "before": before["model"],
+                        "after": after["model"],
+                        "before_stage": before["stage"],
+                        "after_stage": after["stage"],
+                        "metric": metric,
+                        **self._delta(problems_a, problems_b, metric),
+                    }
+                )
+        return pd.DataFrame(rows)
+
+    def plot(self, result: pd.DataFrame, out_dir: Path) -> None:
+        """По графику на метрику: разница «после − до» с интервалом для каждой пары."""
+        import matplotlib
+
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+
+        for metric, rows in result.groupby("metric"):
+            labels = [f"{a} → {b}" for a, b in zip(rows["before"], rows["after"], strict=True)]
+            fig, ax = plt.subplots(figsize=(7, 0.4 * len(rows) + 1.2))
+            y = np.arange(len(rows))
+            ax.axvline(0, color="grey", lw=1)
+            if "delta_lo" in rows:
+                err = [rows["delta"] - rows["delta_lo"], rows["delta_hi"] - rows["delta"]]
+                ax.errorbar(rows["delta"], y, xerr=err, fmt="o", capsize=3)
+            else:
+                ax.plot(rows["delta"], y, "o")
+            ax.set_yticks(y, labels, fontsize=7)
+            ax.set_xlabel(f"Δ {metric} (после − до)")
+            ax.grid(alpha=0.3, axis="x")
+            fig.tight_layout()
+            fig.savefig(out_dir / f"paired__{metric}.png".replace("@", "_at_"), dpi=150)
+            plt.close(fig)
+
+    def run(self, root: str | Path | list, out_dir: str | Path) -> pd.DataFrame:
+        """Собрать прогоны, посчитать разницы и сохранить paired.csv и графики."""
+        out_dir = Path(out_dir)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        runs = find_runs(root)
+        if not runs:
+            raise FileNotFoundError(f"в {root} нет прогонов с results.json")
+        result = self.compare(collect_runs(runs))
+        result.to_csv(out_dir / "paired.csv", index=False, lineterminator="\n")
+        if self.plots and not result.empty:
+            self.plot(result, out_dir)
         return result

@@ -72,6 +72,11 @@ class Evaluator:
                 "problem_id": record.problem.id,
                 "num_samples": len(record.completions),
                 "num_correct": record.num_correct,
+                # Для парного разбора: RL обычно меняет и длину ответов, и долю обрезанных
+                "mean_num_tokens": float(np.mean([c.num_tokens for c in record.completions])),
+                "truncated_frac": float(
+                    np.mean([c.finish_reason == "length" for c in record.completions])
+                ),
             }
             if record.greedy is not None:
                 row["greedy_correct"] = record.greedy.correct

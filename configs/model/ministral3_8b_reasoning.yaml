@@ -1,0 +1,13 @@
+defaults:
+  - /prompt: boxed_chat
+  - _self_
+
+name: ministral3_8b_reasoning
+name_or_path: mistralai/Ministral-3-8B-Reasoning-2512
+family: ministral3-8b   # линия обучения: модели одной семьи сравниваем между собой
+stage: reasoning
+dtype: bfloat16
+max_model_len: 18432
+max_new_tokens: 16384
+gpu_memory_utilization: 0.9
+engine_args: {limit_mm_per_prompt: {image: 0}}

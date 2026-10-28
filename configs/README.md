@@ -10,7 +10,7 @@
 | Семплирование (GPU) | `uv run rd-sample` | `sample.yaml` | `samples.jsonl`, `greedy.jsonl`, `meta.json` |
 | Шаги для RPD (GPU) | `uv run rd-steps run_dir=...` | `steps.yaml` | `steps.jsonl` |
 | Метрики | `uv run rd-evaluate run_dir=...` | `evaluate.yaml` | `per_problem.parquet`, `results.json` |
-| Корреляции | `uv run rd-correlate root=...` | `correlate.yaml` | `<root>/analysis/` |
+| Анализ: корреляции (Б) и пары «до → после» (А) | `uv run rd-correlate root=...` | `correlate.yaml` | `<root>/analysis/` |
 
 Метрики считаются только по сохранённым артефактам — новую метрику можно посчитать на
 старых сэмплах. Метрика, которой не хватает артефакта (`greedy`, `steps`, `logprobs`),
@@ -28,7 +28,8 @@
 | `grader/` | проверка ответов | `grading.MathVerifyGrader` |
 | `encoder/` | модель эмбеддингов (`encoder`, `rpd_encoder`) | `metrics.embedding.SentenceEncoder` |
 | `metrics/` | набор метрик: `id: {_target_: ...}` | `metrics.capability.*`, `metrics.diversity.*` |
-| `analysis/` | что с чем коррелировать | `analysis.CorrelationAnalysis` |
+| `analysis/` | что с чем коррелировать (вопрос Б) | `analysis.CorrelationAnalysis` |
+| `paired/` | какие метрики сравнивать «до → после» внутри семьи (вопрос А) | `analysis.PairedComparison` |
 | `experiment/` | готовый эксперимент (`# @package _global_`), обычно sweep по моделям | — |
 
 ## Примеры
@@ -49,6 +50,9 @@ uv run rd-evaluate run_dir=... metrics.rpd.tie=mean rpd_encoder=qwen3_embedding_
 
 # Маленькая GPU: аргументы vllm.LLM из карточки модели
 uv run rd-sample model=qwen2.5_math_1.5b +model.engine_args.enforce_eager=true
+
+# Анализ двух sweep-ов вместе (базы в одном, ризонеры в другом)
+uv run rd-correlate 'root=[experiments/<zoo>,experiments/<zoo_long>]' hydra.run.dir=experiments/analysis_all
 
 uv run rd-sample experiment=dapo_zoo --cfg job      # показать итоговый конфиг, не запуская
 ```

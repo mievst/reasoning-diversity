@@ -61,7 +61,7 @@ reasoning-diversity/
 │   ├── metrics/              # ProblemMetric и метрики: pass@k, Potential@k, энтропия,
 │   │                         #   Div-Equ, n-граммы, эмбеддинги, RPD
 │   ├── evaluation.py         # Evaluator → per_problem.parquet + results.json
-│   └── analysis.py           # CorrelationAnalysis
+│   └── analysis.py           # CorrelationAnalysis, PairedComparison
 ├── configs/                  # Hydra: компоненты с _target_ + эксперименты (см. README там)
 ├── experiments/              # Результаты прогонов: конфиг + метрики + выводы
 ├── notebooks/                # Исследовательские ноутбуки (выходы чистит nbstripout)
@@ -129,7 +129,8 @@ uv run rd-sample experiment=dapo_debug
 uv run rd-steps run_dir=experiments/<прогон>
 # 3. Метрики по всем прогонам sweep-а → per_problem.parquet + results.json
 uv run rd-evaluate run_dir=experiments/<sweep> metrics=dapo
-# 4. Корреляции разнообразия с pass@k / Potential@k: по моделям и по задачам
+# 4. Анализ: корреляции разнообразия с pass@k / Potential@k (вопрос Б) и
+#    изменения метрик «до → после» внутри линий обучения (вопрос А)
 uv run rd-correlate root=experiments/<sweep>
 ```
 

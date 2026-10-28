@@ -143,6 +143,7 @@ hydra:
       provider: schema
     output_dir: A:\projects\reasoning-diversity\experiments\2026-10-23_22-46-10_dapo_debug\analysis
     choices:
+      paired: dapo
       analysis: dapo
       hydra/env: default
       hydra/callbacks: null

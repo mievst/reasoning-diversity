@@ -34,4 +34,28 @@ analysis:
   seed: 0
   per_problem: true
   plots: true
+paired:
+  _target_: reasoning_diversity.analysis.PairedComparison
+  metrics:
+  - pass@1
+  - pass@16_n16
+  - potential@16_n16
+  - gain@16
+  - answer_rate
+  - div_equ@16
+  - div_equ_complete
+  - entropy@16
+  - entropy_complete
+  - entropy@16_correct
+  - distinct_2
+  - pairwise_ngram_2
+  - mean_num_tokens
+  - truncated_frac
+  reference_stages:
+  - base
+  - distill
+  pairs: null
+  bootstrap: 2000
+  seed: 0
+  plots: true
 root: experiments/2026-10-23_22-46-10_dapo_debug

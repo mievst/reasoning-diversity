@@ -2,9 +2,9 @@ defaults:
   - /prompt: boxed_chat
   - _self_
 
-name: qwen3_4b_nothink
-name_or_path: Qwen/Qwen3-4B
-family: qwen3-4b   # линия обучения: модели одной семьи сравниваем между собой
+name: smollm3_3b
+name_or_path: HuggingFaceTB/SmolLM3-3B
+family: smollm3-3b   # линия обучения: модели одной семьи сравниваем между собой
 stage: post-trained
 dtype: bfloat16
 max_model_len: 8192

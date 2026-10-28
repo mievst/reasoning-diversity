@@ -1,7 +1,12 @@
 # @package _global_
-# Шаг 1 целиком: 21 модель из 6 линий обучения (база → SFT → RL), 1.5–8B, MATH500.
-# Линии с парами «до/после RL» нужны, чтобы потом изучать и сам эффект RL, а не только
-# различия между моделями. Длинные рассуждения — отдельно (dapo_zoo_long).
+# Шаг 1 целиком: современные линии обучения (2025–2026), 0.8–9B, MATH500, короткие ответы.
+# Пары «до → после» внутри семьи нужны для вопроса А (схлопывает ли RL разнообразие),
+# все модели вместе — для вопроса Б (корреляция разнообразия с Potential@k).
+# Модели с длинными рассуждениями — отдельно (dapo_zoo_long), их стоит анализировать вместе:
+#   uv run rd-correlate 'root=[<этот sweep>,<long sweep>]' hydra.run.dir=...
+#
+# Qwen2.5-Math-7B → Oat-Zero / SimpleRL-Zoo (2024–2025) оставлены сознательно: это
+# стандартный стенд RL-zero в литературе (Yue et al. и др.) — мост к чужим результатам.
 defaults:
   - override /sampling: dapo
   - override /greedy: enabled
@@ -11,11 +16,15 @@ hydra:
   sweeper:
     params:
       model: >-
-        qwen2.5_math_1.5b,qwen2.5_math_1.5b_instruct,qwen2.5_math_1.5b_oat_zero,
-        qwen2.5_math_7b,qwen2.5_math_7b_instruct,qwen2.5_math_7b_simplerl_zoo,qwen2.5_math_7b_oat_zero,
-        deepseek_math_7b_base,deepseek_math_7b_instruct,deepseek_math_7b_rl,
-        qwen3_1.7b_base,qwen3_1.7b,qwen3_4b_base,qwen3_4b_nothink,qwen3_8b_base,qwen3_8b_nothink,
+        qwen3.5_0.8b_base,qwen3.5_0.8b,qwen3.5_2b_base,qwen3.5_2b,
+        qwen3.5_4b_base,qwen3.5_4b,qwen3.5_9b_base,qwen3.5_9b,
+        gemma4_e2b_base,gemma4_e2b_it,gemma4_e4b_base,gemma4_e4b_it,
+        ministral3_3b_base,ministral3_3b_instruct,ministral3_8b_base,ministral3_8b_instruct,
+        smollm3_3b_base,smollm3_3b,
+        granite4.1_8b_base,granite4.1_8b,
+        minicpm5_2b_base,minicpm5_2b_sft,
+        mimo_7b_base,
         olmo3_7b_base,olmo3_7b_rl_zero_math,olmo3_7b_instruct,
-        llama3.1_8b_base,llama3.1_8b_instruct
+        qwen2.5_math_7b,qwen2.5_math_7b_oat_zero,qwen2.5_math_7b_simplerl_zoo
   sweep:
     dir: experiments/${now:%Y-%m-%d_%H-%M-%S}_dapo_zoo
