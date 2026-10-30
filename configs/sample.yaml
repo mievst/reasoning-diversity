@@ -10,6 +10,9 @@ defaults:
 
 name: ${benchmark.name}_${model.name}
 seed: 0
+# Пропустить прогон, если в его папке уже есть meta.json и сэмплы с теми же параметрами.
+# Продолжить упавший sweep: та же команда + hydra.sweep.dir=experiments/<папка sweep-а>
+skip_done: true
 
 engine:
   _target_: reasoning_diversity.engine.VLLMEngine

@@ -195,3 +195,22 @@ def test_partial_correlation_removes_confounder() -> None:
     assert plain["pearson"] > 0.8
     assert abs(partial["pearson"]) < 0.2
     assert abs(partial["spearman"]) < 0.2
+
+
+def test_sample_skips_finished_run(tmp_path: Path) -> None:
+    from reasoning_diversity.cli.sample import is_done, run_meta
+
+    cfg = _compose("sample", ["greedy=enabled", "benchmark.limit=5"])
+    meta = run_meta(cfg, num_problems=5)
+    files = ["samples.jsonl", "greedy.jsonl"]
+    assert not is_done(tmp_path, meta, files)  # пусто
+
+    (tmp_path / "samples.jsonl").write_text("")
+    (tmp_path / "meta.json").write_text(json.dumps({"git_commit": "abc", **meta}))
+    assert not is_done(tmp_path, meta, files)  # нет greedy.jsonl — упал посередине
+
+    (tmp_path / "greedy.jsonl").write_text("")
+    assert is_done(tmp_path, meta, files)
+
+    other = run_meta(_compose("sample", ["greedy=enabled", "sampling.n=4"]), num_problems=5)
+    assert not is_done(tmp_path, other, files)  # другие параметры — перезапуск

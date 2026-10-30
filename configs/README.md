@@ -51,6 +51,8 @@ uv run rd-evaluate run_dir=... metrics.rpd.tie=mean rpd_encoder=qwen3_embedding_
 
 # Мало диска: каждая модель sweep-а удаляется из кэша после своего прогона
 uv run rd-sample experiment=dapo_zoo weights.cleanup=true
+# Sweep упал на середине — продолжить в той же папке, готовые модели пропускаются
+uv run rd-sample experiment=dapo_zoo weights.cleanup=true hydra.sweep.dir=experiments/<папка sweep-а>
 
 # Маленькая GPU: аргументы vllm.LLM из карточки модели
 uv run rd-sample model=qwen2.5_math_1.5b +model.engine_args.enforce_eager=true
