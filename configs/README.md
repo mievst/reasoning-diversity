@@ -7,6 +7,7 @@
 
 | Шаг | Команда | Корневой конфиг | Что пишет в папку прогона |
 |---|---|---|---|
+| Скачать модели и данные заранее | `uv run rd-prefetch [--dry-run]` | `experiment/`, `steps.yaml`, `encoder/`, `benchmark/` | кэш HF (`HF_HOME`) |
 | Семплирование (GPU) | `uv run rd-sample` | `sample.yaml` | `samples.jsonl`, `greedy.jsonl`, `meta.json` |
 | Шаги для RPD (GPU) | `uv run rd-steps run_dir=...` | `steps.yaml` | `steps.jsonl` |
 | Метрики | `uv run rd-evaluate run_dir=...` | `evaluate.yaml` | `per_problem.parquet`, `results.json` |

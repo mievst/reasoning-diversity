@@ -1,0 +1,40 @@
+from reasoning_diversity.cli.prefetch import (
+    ALLOW_PATTERNS,
+    IGNORE_PATTERNS,
+    _linux_wheel,
+    collect,
+    experiment_models,
+    patterns,
+)
+
+
+def test_collect_reads_sweeps_and_extras():
+    items = collect(["dapo_zoo", "dapo_zoo_long"], extras=True)
+    repos = [(i.repo_id, i.repo_type) for i in items]
+    assert len(repos) == len(set(repos))
+    assert ("Qwen/Qwen3-14B", "model") in repos
+    assert ("google/embeddinggemma-2", "model") in repos
+    assert ("HuggingFaceH4/MATH-500", "dataset") in repos
+    # одна и та же модель в двух карточках (qwen3.5_9b и qwen3.5_9b_think) качается один раз
+    assert sum(r == "Qwen/Qwen3.5-9B" for r, _ in repos) == 1
+
+
+def test_collect_without_extras_has_only_sweep_models():
+    items = collect(["dapo_debug"], extras=False)
+    assert {i.repo_id for i in items} == {"Qwen/Qwen3-0.6B-Base", "Qwen/Qwen3-0.6B"}
+    assert len(experiment_models("dapo_zoo")) == 29
+
+
+def test_patterns_fall_back_to_bin_without_safetensors():
+    assert patterns(["config.json", "model.safetensors"]) == (ALLOW_PATTERNS, IGNORE_PATTERNS)
+    allow, ignore = patterns(["config.json", "pytorch_model.bin"])
+    assert "*.bin" in allow
+    assert "*.bin" not in ignore
+
+
+def test_linux_wheel():
+    assert _linux_wheel("numpy-2.3.0-cp312-cp312-manylinux_2_28_x86_64.whl")
+    assert _linux_wheel("six-1.17.0-py2.py3-none-any.whl")
+    assert _linux_wheel("vllm-0.32.0-cp38-abi3-manylinux_2_31_x86_64.whl")
+    assert not _linux_wheel("numpy-2.3.0-cp312-cp312-win_amd64.whl")
+    assert not _linux_wheel("numpy-2.3.0-cp313-cp313-manylinux_2_28_x86_64.whl")

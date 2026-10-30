@@ -52,7 +52,7 @@ reasoning-diversity/
 ├── pyproject.toml / uv.lock  # Зависимости (uv)
 ├── papers/                   # Карта литературы и конспекты статей
 ├── src/reasoning_diversity/
-│   ├── cli/                  # rd-sample, rd-steps, rd-evaluate, rd-correlate (Hydra)
+│   ├── cli/                  # rd-sample, rd-steps, rd-evaluate, rd-correlate (Hydra), rd-prefetch
 │   ├── benchmarks.py         # HFBenchmark
 │   ├── prompts.py            # PromptTemplate
 │   ├── engine.py             # VLLMEngine, SamplingConfig
@@ -123,6 +123,8 @@ uv lock --upgrade         # обновить lock
 Подробно — [configs/README.md](configs/README.md).
 
 ```bash
+# 0. Скачать заранее все модели, энкодеры и бенчмарки (--dry-run — только объём, ~485 GB)
+uv run rd-prefetch --dry-run
 # 1. GPU: n сэмплов + жадный проход на модель, sweep по моделям из эксперимента
 uv run rd-sample experiment=dapo_debug
 # 2. GPU, только для RPD: LLM сводит каждый сэмпл к 3–5 шагам (в статье Qwen3-14B)

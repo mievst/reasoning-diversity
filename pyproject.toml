@@ -23,6 +23,7 @@ rd-sample = "reasoning_diversity.cli.sample:main"
 rd-steps = "reasoning_diversity.cli.steps:main"
 rd-evaluate = "reasoning_diversity.cli.evaluate:main"
 rd-correlate = "reasoning_diversity.cli.correlate:main"
+rd-prefetch = "reasoning_diversity.cli.prefetch:main"
 
 # gpu: vLLM (только Linux — ставится в контейнере) и энкодер эмбеддингов.
 # Стек для RL (verl / TRL) добавим после встречи с куратором.
