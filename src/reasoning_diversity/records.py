@@ -30,6 +30,8 @@ class Completion:
     finish_reason: str | None
     pred: str | None = None
     correct: bool = False
+    # Есть ли в ответе закрытый \boxed{} (в строгом режиме грейдера без него ответа нет)
+    boxed: bool = False
     # Ключевые шаги решения (rd-steps, для RPD); хранятся отдельно в steps.jsonl
     steps: list[str] | None = None
 

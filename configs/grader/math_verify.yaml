@@ -1,2 +1,4 @@
 _target_: reasoning_diversity.grading.MathVerifyGrader
 timeout: 5
+# Только ответ из последнего \boxed{}; false — последнее выражение где угодно в тексте
+strict: true

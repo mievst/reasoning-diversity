@@ -2,6 +2,8 @@
 # run_dir — папка прогона или sweep-папка (тогда считаются все прогоны внутри).
 defaults:
   - metrics: default
+  # Ответы перепроверяются при оценке: правила проверки меняются без нового семплирования
+  - grader: math_verify
   - encoder@encoder: embeddinggemma2
   - encoder@rpd_encoder: embeddinggemma2
   - _self_
