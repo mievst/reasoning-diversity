@@ -24,6 +24,13 @@ engine:
   logprobs_mode: processed_logprobs
   extra_args: ${oc.select:model.engine_args,null}   # доп. аргументы vllm.LLM из конфига модели
 
+# Веса модели: rd-sample качает только нужные файлы (без дублей в других форматах) и
+# отдаёт vLLM локальный путь. Мало диска — weights.cleanup=true: модель удаляется из кэша
+# после прогона, в sweep на диске одновременно лежит одна модель.
+weights:
+  download: true
+  cleanup: false
+
 hydra:
   run:
     dir: experiments/${now:%Y-%m-%d_%H-%M-%S}_${name}

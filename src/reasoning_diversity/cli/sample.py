@@ -5,6 +5,7 @@
     uv run rd-sample model=qwen2.5_math_1.5b benchmark.limit=20 sampling.n=8
     uv run rd-sample model=qwen2.5_math_1.5b greedy=enabled      # + жадный проход для Potential@k
     uv run rd-sample experiment=dapo_debug                  # sweep по моделям из эксперимента
+    uv run rd-sample experiment=dapo_zoo weights.cleanup=true   # мало диска: удалять модель после
 """
 
 import json
@@ -19,6 +20,7 @@ from omegaconf import DictConfig, OmegaConf
 from reasoning_diversity.cli import CONFIG_DIR
 from reasoning_diversity.records import write_jsonl
 from reasoning_diversity.utils import git_commit
+from reasoning_diversity.weights import model_weights
 
 log = logging.getLogger(__name__)
 
@@ -30,21 +32,27 @@ def main(cfg: DictConfig) -> None:
     benchmark = instantiate(cfg.benchmark)
     prompt = instantiate(cfg.model.prompt)  # у каждой модели свой; смена: prompt@model.prompt=...
     grader = instantiate(cfg.grader)
-    engine = instantiate(cfg.engine)
-
     problems = benchmark.load()
-    prompts = prompt.build_all([p.question for p in problems], engine.tokenizer)
-    log.info("Модель %s, задач: %d, пример промпта:\n%s", cfg.model.name, len(problems), prompts[0])
 
-    passes = {"samples.jsonl": instantiate(cfg.sampling)}
-    if cfg.get("greedy") is not None:
-        passes["greedy.jsonl"] = instantiate(cfg.greedy)
-    for filename, sampling in passes.items():
-        records = engine.generate(problems, prompts, sampling)
-        grader.grade_all(records)
-        write_jsonl(out_dir / filename, records)
-        accuracy = sum(r.num_correct for r in records) / sum(len(r.completions) for r in records)
-        log.info("%s: n=%d, точность %.3f", filename, sampling.n, accuracy)
+    # Веса качаем сами по шаблонам (без дублей) и отдаём vLLM локальный путь;
+    # weights.cleanup=true — удалить модель из кэша после прогона (мало диска)
+    with model_weights(cfg.model.name_or_path, **cfg.weights) as weights:
+        engine = instantiate(cfg.engine, model=weights)
+        prompts = prompt.build_all([p.question for p in problems], engine.tokenizer)
+        log.info(
+            "Модель %s, задач: %d, пример промпта:\n%s", cfg.model.name, len(problems), prompts[0]
+        )
+
+        passes = {"samples.jsonl": instantiate(cfg.sampling)}
+        if cfg.get("greedy") is not None:
+            passes["greedy.jsonl"] = instantiate(cfg.greedy)
+        for filename, sampling in passes.items():
+            records = engine.generate(problems, prompts, sampling)
+            grader.grade_all(records)
+            write_jsonl(out_dir / filename, records)
+            num_samples = sum(len(r.completions) for r in records)
+            accuracy = sum(r.num_correct for r in records) / num_samples
+            log.info("%s: n=%d, точность %.3f", filename, sampling.n, accuracy)
 
     meta = {
         "git_commit": git_commit(),

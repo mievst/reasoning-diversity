@@ -27,6 +27,10 @@ extractor:
   enable_thinking: null  # дефолт chat template, как у авторов (у Qwen3 thinking включён)
   skip_truncated: true   # обрезанные решения не размечаем (авторы отфильтровывали неполные)
 
+weights:  # как в sample.yaml
+  download: true
+  cleanup: false
+
 hydra:
   run:
     dir: ${run_dir}

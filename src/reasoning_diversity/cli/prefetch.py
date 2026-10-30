@@ -6,6 +6,9 @@
 токенайзеры; дубли весов в других форматах (consolidated, original/, gguf, onnx) — нет.
 После скачивания прогоны можно запускать без сети: ``HF_HUB_OFFLINE=1``.
 
+Если диска на всё не хватает, заранее качать модели не нужно: ``rd-sample`` сам качает
+модель перед прогоном, а с ``weights.cleanup=true`` удаляет её после (см. ``weights.py``).
+
 Пример:
     uv run rd-prefetch --dry-run                         # только посчитать объём
     uv run rd-prefetch                                   # dapo_zoo + dapo_zoo_long + extras
@@ -22,34 +25,11 @@ from pathlib import Path
 from omegaconf import OmegaConf
 
 from reasoning_diversity.cli import CONFIG_DIR
+from reasoning_diversity.weights import download_model, patterns
 
 log = logging.getLogger(__name__)
 
 CONFIGS = Path(CONFIG_DIR)
-
-ALLOW_PATTERNS = [
-    "*.safetensors",
-    "*.json",
-    "*.jinja",
-    "*.model",
-    "*.tiktoken",
-    "*.txt",
-    "*.py",  # trust_remote_code (MiMo, MiniCPM)
-    "tokenizer*",
-]
-IGNORE_PATTERNS = [
-    "consolidated*",  # Mistral: те же веса в mistral-формате
-    "original/*",
-    "*.gguf",
-    "onnx/*",
-    "openvino/*",
-    "*.onnx",
-    "*.bin",
-    "*.pth",
-    "*.pt",
-    "*.msgpack",
-    "*.h5",
-]
 
 
 @dataclass(frozen=True)
@@ -95,13 +75,6 @@ def collect(experiments: list[str], extras: bool) -> list[Item]:
     return list(unique.values())
 
 
-def patterns(files: list[str]) -> tuple[list[str], list[str]]:
-    """Шаблоны скачивания; если safetensors в репозитории нет — берём ``*.bin``."""
-    if any(f.endswith(".safetensors") for f in files):
-        return ALLOW_PATTERNS, IGNORE_PATTERNS
-    return [*ALLOW_PATTERNS, "*.bin"], [p for p in IGNORE_PATTERNS if p != "*.bin"]
-
-
 def repo_size(item: Item) -> tuple[int, str]:
     """Размер того, что будет скачано (байт), и примечание (gated / ошибка)."""
     from huggingface_hub import HfApi
@@ -122,14 +95,12 @@ def repo_size(item: Item) -> tuple[int, str]:
 
 def download(item: Item) -> None:
     """Скачать репозиторий в кэш HF (``HF_HOME``)."""
-    from huggingface_hub import HfApi, snapshot_download
+    from huggingface_hub import snapshot_download
 
     if item.repo_type == "dataset":
         snapshot_download(item.repo_id, repo_type="dataset")
-        return
-    files = HfApi().list_repo_files(item.repo_id)
-    allow, ignore = patterns(files)
-    snapshot_download(item.repo_id, allow_patterns=allow, ignore_patterns=ignore)
+    else:
+        download_model(item.repo_id)
 
 
 def wheels_size(lock: Path) -> int:

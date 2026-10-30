@@ -14,6 +14,7 @@ from omegaconf import DictConfig
 
 from reasoning_diversity.cli import CONFIG_DIR
 from reasoning_diversity.records import read_jsonl, write_steps
+from reasoning_diversity.weights import model_weights
 
 log = logging.getLogger(__name__)
 
@@ -24,7 +25,8 @@ def main(cfg: DictConfig) -> None:
     run_dir = Path(cfg.run_dir)
     records = read_jsonl(run_dir / "samples.jsonl")
 
-    instantiate(cfg.extractor).extract(records)
+    with model_weights(cfg.model.name_or_path, **cfg.weights) as weights:
+        instantiate(cfg.extractor, engine={"model": weights}).extract(records)
 
     write_steps(run_dir / "steps.jsonl", records)
     completions = [c for r in records for c in r.completions]

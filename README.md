@@ -57,6 +57,7 @@ reasoning-diversity/
 │   ├── prompts.py            # PromptTemplate
 │   ├── engine.py             # VLLMEngine, SamplingConfig
 │   ├── grading.py            # MathVerifyGrader
+│   ├── weights.py            # скачать веса без дублей, удалить после прогона
 │   ├── steps.py              # StepExtractor — шаги решений для RPD
 │   ├── metrics/              # ProblemMetric и метрики: pass@k, Potential@k, энтропия,
 │   │                         #   Div-Equ, n-граммы, эмбеддинги, RPD
@@ -123,7 +124,8 @@ uv lock --upgrade         # обновить lock
 Подробно — [configs/README.md](configs/README.md).
 
 ```bash
-# 0. Скачать заранее все модели, энкодеры и бенчмарки (--dry-run — только объём, ~485 GB)
+# 0. Объём трафика (~485 GB с HF Hub); без --dry-run — скачать всё заранее. Если диска
+#    мало, не нужно: rd-sample качает модель сам, weights.cleanup=true удаляет её после
 uv run rd-prefetch --dry-run
 # 1. GPU: n сэмплов + жадный проход на модель, sweep по моделям из эксперимента
 uv run rd-sample experiment=dapo_debug

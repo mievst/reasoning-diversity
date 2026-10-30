@@ -1,11 +1,5 @@
-from reasoning_diversity.cli.prefetch import (
-    ALLOW_PATTERNS,
-    IGNORE_PATTERNS,
-    _linux_wheel,
-    collect,
-    experiment_models,
-    patterns,
-)
+from reasoning_diversity.cli.prefetch import _linux_wheel, collect, experiment_models
+from reasoning_diversity.weights import ALLOW_PATTERNS, IGNORE_PATTERNS, model_weights, patterns
 
 
 def test_collect_reads_sweeps_and_extras():
@@ -38,3 +32,9 @@ def test_linux_wheel():
     assert _linux_wheel("vllm-0.32.0-cp38-abi3-manylinux_2_31_x86_64.whl")
     assert not _linux_wheel("numpy-2.3.0-cp312-cp312-win_amd64.whl")
     assert not _linux_wheel("numpy-2.3.0-cp313-cp313-manylinux_2_28_x86_64.whl")
+
+
+def test_model_weights_keeps_local_path(tmp_path):
+    with model_weights(str(tmp_path), cleanup=True) as path:
+        assert path == str(tmp_path)
+    assert tmp_path.exists()
