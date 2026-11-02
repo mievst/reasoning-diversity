@@ -53,7 +53,7 @@ class MathVerifyGrader:
         self.strict = strict
 
     def grade(self, response: str, gold: str) -> tuple[str | None, bool, bool]:
-        """Проверить ответ модели.
+        r"""Проверить ответ модели.
 
         Args:
             response: Полный текст ответа модели.
@@ -61,7 +61,7 @@ class MathVerifyGrader:
 
         Returns:
             Извлечённый ответ (или None, если не нашли), флаг верности и флаг того, что
-            в ответе есть закрытый ``\\boxed{}``.
+            в ответе есть закрытый ``\boxed{}``.
         """
         boxed = last_boxed(response)
         if boxed is not None:
