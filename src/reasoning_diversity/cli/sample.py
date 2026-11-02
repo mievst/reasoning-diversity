@@ -5,11 +5,11 @@
     uv run rd-sample model=qwen2.5_math_1.5b benchmark.limit=20 sampling.n=8
     uv run rd-sample model=qwen2.5_math_1.5b greedy=enabled      # + жадный проход для Potential@k
     uv run rd-sample experiment=dapo_debug                  # sweep по моделям из эксперимента
-    uv run rd-sample experiment=dapo_zoo weights.cleanup=true   # мало диска: удалять модель после
+    uv run rd-sample experiment=dapo_wave1 weights.cleanup=true   # мало диска: удалять модель после
 
 Продолжить упавший sweep — та же команда с папкой прошлого sweep-а; готовые модели
 (есть meta.json и сэмплы с теми же параметрами) пропускаются, их веса не качаются:
-    uv run rd-sample experiment=dapo_zoo hydra.sweep.dir=experiments/<папка sweep-а>
+    uv run rd-sample experiment=dapo_wave1 hydra.sweep.dir=experiments/<папка sweep-а>
 """
 
 import json

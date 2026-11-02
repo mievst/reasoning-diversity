@@ -1,0 +1,26 @@
+# @package _global_
+# Волна 1 — ядро (14 моделей). Масштаб статьи DAPO (12 моделей); четыре пары «база → RL»,
+# три из них — настоящий RL-Zero (вопрос А); размеры 0.8–9B внутри одного семейства
+# Qwen3.5 отделяют эффект размера (вопрос Б). Результат этой волны — для ментора и решения,
+# нужны ли волны 2 и 3. Анализ всех волн вместе:
+#   uv run rd-correlate 'root=[<wave1>,<wave2>,<wave3>]' hydra.run.dir=experiments/analysis_all
+#
+# MiMo-7B-RL-Zero — ризонер (до 16K токенов), самая дорогая модель волны, но без неё
+# нет современной пары «база → RL-Zero». Qwen2.5-Math-7B → Oat-Zero — стандартный стенд
+# RL-zero из литературы (Yue et al. и др.), мост к чужим результатам.
+defaults:
+  - override /sampling: dapo
+  - override /greedy: enabled
+
+hydra:
+  mode: MULTIRUN
+  sweeper:
+    params:
+      model: >-
+        qwen3.5_0.8b_base,qwen3.5_0.8b,qwen3.5_2b_base,qwen3.5_2b,
+        qwen3.5_4b_base,qwen3.5_4b,qwen3.5_9b_base,qwen3.5_9b,
+        mimo_7b_base,mimo_7b_rl_zero,
+        olmo3_7b_base,olmo3_7b_rl_zero_math,
+        qwen2.5_math_7b,qwen2.5_math_7b_oat_zero
+  sweep:
+    dir: experiments/${now:%Y-%m-%d_%H-%M-%S}_dapo_wave1

@@ -1,0 +1,23 @@
+# @package _global_
+# Волна 2 — расширение (16 моделей): больше точек и семейств для корреляции по моделям
+# (вопрос Б) — при 14 моделях 95% CI для r = 0.6 примерно [0.10, 0.86], при 30 — [0.31, 0.79].
+# Запускать, если в волне 1 есть сигнал. Все с короткими ответами (до 4K токенов).
+# Qwen-2.5-Math-7B-SimpleRL-Zoo выложена в fp32 (30 GB) — самая тяжёлая по диску.
+defaults:
+  - override /sampling: dapo
+  - override /greedy: enabled
+
+hydra:
+  mode: MULTIRUN
+  sweeper:
+    params:
+      model: >-
+        gemma4_e2b_base,gemma4_e2b_it,gemma4_e4b_base,gemma4_e4b_it,
+        ministral3_3b_base,ministral3_3b_instruct,ministral3_8b_base,ministral3_8b_instruct,
+        smollm3_3b_base,smollm3_3b,
+        granite4.1_8b_base,granite4.1_8b,
+        minicpm5_2b_base,minicpm5_2b_sft,
+        olmo3_7b_instruct,
+        qwen2.5_math_7b_simplerl_zoo
+  sweep:
+    dir: experiments/${now:%Y-%m-%d_%H-%M-%S}_dapo_wave2

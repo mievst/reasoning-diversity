@@ -1,0 +1,24 @@
+# @package _global_
+# Волна 3 — ризонеры (9 моделей, до 16K токенов): ~2/3 всех токенов трёх волн. Отвечает на
+# вопрос «а у длинных рассуждений так же?». Их базы — в волнах 1 и 2 (mimo_7b_base,
+# qwen3.5_*_base, olmo3_7b_base, ministral3_*_base), пары «до → после» собираются при
+# совместном анализе волн.
+#   MiMo-7B: база → SFT → RL — полная линия ризонера (RL-Zero — в волне 1);
+#   Ministral 3: база → Reasoning; Qwen3.5: база → пост-трейн с thinking;
+#   OLMo-3: база → Think; R1-Distill-Qwen-1.5B → DeepScaleR — RL поверх дистилляции.
+defaults:
+  - override /sampling: dapo
+  - override /greedy: enabled
+
+hydra:
+  mode: MULTIRUN
+  sweeper:
+    params:
+      model: >-
+        mimo_7b_sft,mimo_7b_rl,
+        ministral3_3b_reasoning,ministral3_8b_reasoning,
+        qwen3.5_4b_think,qwen3.5_9b_think,
+        olmo3_7b_think,
+        r1_distill_qwen_1.5b,deepscaler_1.5b
+  sweep:
+    dir: experiments/${now:%Y-%m-%d_%H-%M-%S}_dapo_wave3

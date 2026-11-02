@@ -11,7 +11,8 @@
 
 Пример:
     uv run rd-prefetch --dry-run                         # только посчитать объём
-    uv run rd-prefetch                                   # dapo_zoo + dapo_zoo_long + extras
+    uv run rd-prefetch                                   # три волны + extras
+    uv run rd-prefetch --dry-run --experiments dapo_wave1   # только ядро
     uv run rd-prefetch --experiments dapo_debug --no-extras
     uv run rd-prefetch --dry-run --wheels                # + Python-пакеты из uv.lock
 """
@@ -141,7 +142,8 @@ def human(num_bytes: float) -> str:
 def main() -> None:
     """Посчитать объём и (без ``--dry-run``) скачать."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--experiments", nargs="+", default=["dapo_zoo", "dapo_zoo_long"])
+    waves = ["dapo_wave1", "dapo_wave2", "dapo_wave3"]
+    parser.add_argument("--experiments", nargs="+", default=waves)
     parser.add_argument(
         "--no-extras",
         dest="extras",

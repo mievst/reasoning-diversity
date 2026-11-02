@@ -50,9 +50,9 @@ uv run rd-evaluate run_dir=... ~metrics.embedding ~metrics.rpd
 uv run rd-evaluate run_dir=... metrics.rpd.tie=mean rpd_encoder=qwen3_embedding_8b
 
 # Мало диска: каждая модель sweep-а удаляется из кэша после своего прогона
-uv run rd-sample experiment=dapo_zoo weights.cleanup=true
+uv run rd-sample experiment=dapo_wave1 weights.cleanup=true
 # Sweep упал на середине — продолжить в той же папке, готовые модели пропускаются
-uv run rd-sample experiment=dapo_zoo weights.cleanup=true hydra.sweep.dir=experiments/<папка sweep-а>
+uv run rd-sample experiment=dapo_wave1 weights.cleanup=true hydra.sweep.dir=experiments/<папка sweep-а>
 
 # Маленькая GPU: аргументы vllm.LLM из карточки модели
 uv run rd-sample model=qwen2.5_math_1.5b +model.engine_args.enforce_eager=true
@@ -60,7 +60,7 @@ uv run rd-sample model=qwen2.5_math_1.5b +model.engine_args.enforce_eager=true
 # Анализ двух sweep-ов вместе (базы в одном, ризонеры в другом)
 uv run rd-correlate 'root=[experiments/<zoo>,experiments/<zoo_long>]' hydra.run.dir=experiments/analysis_all
 
-uv run rd-sample experiment=dapo_zoo --cfg job      # показать итоговый конфиг, не запуская
+uv run rd-sample experiment=dapo_wave1 --cfg job      # показать итоговый конфиг, не запуская
 ```
 
 Новая модель, бенчмарк, промпт или метрика — новый yaml в своей группе (для метрики —
