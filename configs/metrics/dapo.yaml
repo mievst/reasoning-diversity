@@ -1,7 +1,7 @@
-# Шаг 1 (docs/plans/01-diversity-vs-potential.md): Div-Equ и энтропия против Potential@k.
+# Div-Equ и энтропия против Potential@k.
 #
-# Репликация статьи: k = 16, первые 16 сэмплов, pass@1 по жадному ответу.
-# Наши проверки устойчивости (n = 64):
+# Как в Diversity-Aware PO: k = 16, первые 16 сэмплов, pass@1 по жадному ответу.
+# Проверки устойчивости (n = 64):
 #   - разнообразие и цель по непересекающимся сэмплам (0–32 и 32–64) — без общего шума;
 #   - только дописанные ответы (subset: complete) — без влияния зацикленных/обрезанных;
 #   - gain@k = pass@k − pass@1 — цель для уровня задач (Potential@k там вырождается в pass@k).
@@ -30,6 +30,16 @@ answer_rate: {_target_: reasoning_diversity.metrics.capability.AnswerRate}
 # --- Разнообразие: как в статье ---
 div_equ_16: {_target_: reasoning_diversity.metrics.diversity.DivEqu, num_samples: 16}
 entropy_16: {_target_: reasoning_diversity.metrics.diversity.TokenEntropy, num_samples: 16}
+# Div-Equ с формулами в \(...\) и \[...\]: у авторов только $...$
+div_equ_tex_16:
+  _target_: reasoning_diversity.metrics.diversity.DivEqu
+  latex_delimiters: true
+  num_samples: 16
+div_equ_tex_16_correct:
+  _target_: reasoning_diversity.metrics.diversity.DivEqu
+  latex_delimiters: true
+  num_samples: 16
+  subset: correct
 entropy_16_correct:
   _target_: reasoning_diversity.metrics.diversity.TokenEntropy
   num_samples: 16
@@ -44,6 +54,11 @@ div_equ_complete: {_target_: reasoning_diversity.metrics.diversity.DivEqu, subse
 entropy_complete: {_target_: reasoning_diversity.metrics.diversity.TokenEntropy, subset: complete}
 entropy_correct: {_target_: reasoning_diversity.metrics.diversity.TokenEntropy, subset: correct}
 
-# --- Дешёвые текстовые меры — на будущее (вариант 1) ---
-distinct_2: {_target_: reasoning_diversity.metrics.diversity.DistinctN, n: 2}
-pairwise_ngram_2: {_target_: reasoning_diversity.metrics.diversity.PairwiseNgram, n: 2}
+# --- Финальные ответы: покрытие по ответам. gain@k с ним связан почти механически —
+# базовая линия: добавляют ли меры рассуждений что-то сверх разнообразия ответов ---
+unique_answers: {_target_: reasoning_diversity.metrics.diversity.UniqueAnswers}
+answer_entropy: {_target_: reasoning_diversity.metrics.diversity.AnswerEntropy}
+unique_answers_split:
+  {_target_: reasoning_diversity.metrics.diversity.UniqueAnswers, num_samples: 32}
+answer_entropy_split:
+  {_target_: reasoning_diversity.metrics.diversity.AnswerEntropy, num_samples: 32}

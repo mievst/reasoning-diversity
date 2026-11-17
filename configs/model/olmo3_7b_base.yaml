@@ -1,5 +1,7 @@
 defaults:
-  - /prompt: boxed_plain
+  # Тот же текст, что получает olmo3_7b_rl_zero_math. С boxed_plain («...Answer:» в конце)
+  # база отвечала одной строкой без решения: 68% ответов короче 20 токенов
+  - /prompt: olmo3_rl_zero
   - _self_
 
 name: olmo3_7b_base
@@ -7,6 +9,6 @@ name_or_path: allenai/Olmo-3-1025-7B
 family: olmo3-7b   # линия обучения: модели одной семьи сравниваем между собой
 stage: base
 dtype: bfloat16
-max_model_len: 8192
-max_new_tokens: 4096
+max_model_len: 9216
+max_new_tokens: 8192
 gpu_memory_utilization: 0.9

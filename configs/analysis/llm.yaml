@@ -1,0 +1,22 @@
+# Корреляции мер, которым нужна модель (metrics/llm.yaml): группы и контроли как в dapo
+defaults:
+  - dapo
+  - _self_
+
+x:
+  - embedding_cosine@${annotate.num_samples}
+  - embedding_cosine@${annotate.num_samples}_qwen
+  - rpd_score@${annotate.num_samples}
+  - rpd_mean@${annotate.num_samples}
+  - rpd_score@${annotate.num_samples}_qwen
+  - rpd_mean@${annotate.num_samples}_qwen
+  - code_ast@${annotate.num_samples}
+  - code_ast@${annotate.num_samples}_any
+  - code_ast@${annotate.num_samples}_correct
+  - code_signature@${annotate.num_samples}
+  - code_vendi@${annotate.num_samples}
+  - code_vendi@${annotate.num_samples}_correct
+  - code_embedding@${annotate.num_samples}
+  - code_embedding@${annotate.num_samples}_qwen
+  - code_embedding@${annotate.num_samples}_codex
+y: ["potential@16_n16", "pass@16_n16", "gain@16", "gain@16_n32:64"]

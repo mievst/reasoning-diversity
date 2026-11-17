@@ -6,13 +6,17 @@ defaults:
   - grader: math_verify
   - encoder@encoder: embeddinggemma2
   - encoder@rpd_encoder: embeddinggemma2
+  - annotate: lite   # сколько сэмплов размечено для metrics=llm; annotate=full — 16
   - _self_
 
 run_dir: ???
+# Куда писать результаты; по умолчанию рядом с сэмплами. Свой out_dir — отдельный эксперимент
+# на тех же сэмплах: другой набор метрик не перезапишет результаты основного.
+out_dir: ${run_dir}
 
 hydra:
   run:
-    dir: ${run_dir}
+    dir: ${out_dir}
   # .hydra/ уже занят конфигом семплирования — кладём конфиг оценки рядом
   output_subdir: .hydra_evaluate
   job:

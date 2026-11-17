@@ -49,3 +49,58 @@ def test_pairwise_cosine_diversity() -> None:
     assert pairwise_cosine_diversity(same) == pytest.approx(0.0)
     assert pairwise_cosine_diversity(orthogonal) == pytest.approx(1.0)
     assert np.isnan(pairwise_cosine_diversity(np.ones((1, 4))))
+
+
+def test_tfidf_and_jaccard_similarity() -> None:
+    from reasoning_diversity.metrics.lexical import (
+        jaccard_similarity,
+        tfidf_cosine_diversity,
+        tfidf_similarity,
+    )
+
+    same = ["a b c", "a b c"]
+    assert tfidf_cosine_diversity(same) == pytest.approx(0.0)
+    assert tfidf_cosine_diversity(["a b", "c d"]) == pytest.approx(1.0)
+    assert np.isnan(tfidf_cosine_diversity(["a b"]))
+    # Общее слово весит меньше редких: расстояние больше, чем по сырым счётчикам (0.5)
+    assert tfidf_cosine_diversity(["the x", "the y"]) > 0.5
+    # Пустой ответ ни на что не похож, но матрица остаётся с единицами на диагонали
+    sim = tfidf_similarity(["a b", ""])
+    assert sim.tolist() == [[1.0, 0.0], [0.0, 1.0]]
+    jac = jaccard_similarity(["a b c", "a b d", ""], 1)
+    assert jac[0, 1] == pytest.approx(2 / 4)
+    assert jac[0, 2] == 0.0
+    assert jac[2, 2] == 1.0
+    assert 1.0 - jac[0, 1] == pytest.approx(pairwise_ngram_diversity(["a b c", "a b d"], 1))
+
+
+def test_vendi_score() -> None:
+    from reasoning_diversity.metrics.lexical import vendi_score
+
+    assert vendi_score(np.eye(4)) == pytest.approx(4.0)  # все разные
+    assert vendi_score(np.ones((4, 4))) == pytest.approx(1.0)  # все одинаковые
+    two_groups = np.kron(np.eye(2), np.ones((2, 2)))
+    assert vendi_score(two_groups) == pytest.approx(2.0)
+
+
+def test_compression_diversity() -> None:
+    import random
+
+    from reasoning_diversity.metrics.lexical import compression_diversity
+
+    rng = random.Random(0)
+    texts = [" ".join(str(rng.random()) for _ in range(300)) for _ in range(4)]
+    assert compression_diversity(texts) > 0.9  # общего нет
+    assert compression_diversity([texts[0]] * 4) < 0.35  # одинаковые: около 1/4
+    assert np.isnan(compression_diversity([texts[0], ""]))
+
+
+def test_answer_entropy() -> None:
+    import math
+
+    from reasoning_diversity.metrics.lexical import answer_counts, answer_entropy
+
+    assert sorted(answer_counts(["1", "2", "1", None])) == [1, 2]
+    assert answer_entropy(["1", "1", None]) == 0.0
+    assert answer_entropy(["1", "2"]) == pytest.approx(math.log(2))
+    assert np.isnan(answer_entropy([None]))

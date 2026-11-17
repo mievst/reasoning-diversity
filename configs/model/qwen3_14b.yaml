@@ -1,8 +1,10 @@
+# Разметчик в bf16, как в статье RPD (~28 GB). По умолчанию rd-steps берёт qwen3_14b_fp8.
+# Окно: решение до ~9K токенов + промпт + 8K на ответ с рассуждениями (родное окно — 32K)
 name: qwen3_14b
 name_or_path: Qwen/Qwen3-14B
 family: qwen3-14b   # линия обучения: модели одной семьи сравниваем между собой
 stage: extractor
 dtype: bfloat16
-max_model_len: 16384
-max_new_tokens: 2048
+max_model_len: 20480
+max_new_tokens: 8192
 gpu_memory_utilization: 0.9

@@ -10,6 +10,10 @@ Div-Equ задачи = |уникальные уравнения| / |все ур�
 Логика сохранена вместе с её особенностями — например, ``matrix`` вырезается раньше
 ``pmatrix``, а ``$$...$$`` разбирается нежадным ``\$.*?\$`` как у авторов, — чтобы
 метрика совпадала с их числами. Не «исправлять» без отдельного флага.
+
+Флаг — ``latex_delimiters=True``: формулы в ``\(...\)`` и ``\[...\]`` тоже считаются.
+У авторов их нет, а многие модели (RL-Zero, базовые Qwen3.5) пишут только так: без флага
+Div-Equ у них не определён на большей части задач.
 """
 
 import re
@@ -44,11 +48,19 @@ def clean_equation(eq: str) -> str | None:
     return eq
 
 
-def extract_equations(text: str) -> list[str]:
-    """Нормализованные уравнения и неравенства из ответа (``extract_equations``)."""
+def extract_equations(text: str, latex_delimiters: bool = False) -> list[str]:
+    r"""Нормализованные уравнения и неравенства из ответа (``extract_equations``).
+
+    Args:
+        text: Ответ модели.
+        latex_delimiters: Считать формулами и ``\(...\)``, ``\[...\]`` (у авторов — только ``$``).
+    """
     idx = text.find("\\boxed{")
     if idx != -1:
         text = text[:idx]
+    if latex_delimiters:
+        for delimiter in ("\\(", "\\)", "\\[", "\\]"):
+            text = text.replace(delimiter, "$")
     text = text.replace("\\leq", "<=").replace("\\geq", ">=")
     equations = []
     for eq in _INLINE_MATH.findall(text):
@@ -60,13 +72,17 @@ def extract_equations(text: str) -> list[str]:
     return equations
 
 
-def div_equ(texts: Sequence[str]) -> float:
+def div_equ(texts: Sequence[str], latex_delimiters: bool = False) -> float:
     """Div-Equ набора ответов на одну задачу: |уникальные| / |все| уравнения.
+
+    Args:
+        texts: Ответы на задачу.
+        latex_delimiters: См. ``extract_equations``.
 
     Returns:
         Значение в (0, 1]; nan, если уравнений нет ни в одном ответе.
     """
-    equations = [eq for text in texts for eq in extract_equations(text)]
+    equations = [eq for text in texts for eq in extract_equations(text, latex_delimiters)]
     if not equations:
         return float("nan")
     return len(set(equations)) / len(equations)

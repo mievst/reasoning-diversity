@@ -2,6 +2,8 @@ _target_: reasoning_diversity.analysis.CorrelationAnalysis
 # Предикторы: как в статье (@16), по половине сэмплов (@32), только по дописанным
 x:
   - div_equ@16
+  - div_equ_tex@16
+  - div_equ_tex@16_correct
   - entropy@16
   - entropy@16_correct
   - div_equ@32
@@ -11,13 +13,35 @@ x:
   - entropy_correct
   - distinct_2
   - pairwise_ngram_2
+  # дешёвые меры: все сэмплы, первая половина (@32), только верные
+  - distinct_1
+  - distinct_3
+  - pairwise_ngram_1
+  - pairwise_ngram_3
+  - tfidf_1
+  - tfidf_2
+  - vendi_jaccard_2
+  - vendi_tfidf_1
+  - compression
+  - unique_answers
+  - answer_entropy
+  - pairwise_ngram_2@32
+  - tfidf_1@32
+  - vendi_jaccard_2@32
+  - compression@32
+  - unique_answers@32
+  - answer_entropy@32
+  - pairwise_ngram_2_correct
+  - tfidf_1_correct
+  - compression_correct
 # Цели по моделям
 y: [potential@16_n16, potential@16_sampled, pass@16_n16, gain@16, gain@16_n32:64]
 # Цели по задачам: Potential@k у задачи вырождается в pass@k, поэтому — прирост gain@k;
 # gain@16_n32:64 считается по другим сэмплам, чем предикторы @32
 per_problem_y: [gain@16_n32:64, gain@16]
-# Частные корреляции: зацикленные/обрезанные ответы — смешивающий фактор
-controls: [truncated_frac]
+# Частные корреляции: зацикленные/обрезанные ответы и длина — смешивающие факторы
+# (текстовые меры растут или падают с длиной ответа сами по себе)
+controls: [truncated_frac, mean_num_tokens]
 groups:
   all: null
   strong: {column: greedy_accuracy, min: 0.4}   # «сильные» модели, как в статье

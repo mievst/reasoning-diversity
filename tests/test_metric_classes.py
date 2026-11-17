@@ -1,6 +1,7 @@
 import numpy as np
 import pytest
 
+from reasoning_diversity.metrics.base import ProblemMetric
 from reasoning_diversity.metrics.capability import AnswerRate, GainAtK, PassAtK, PotentialAtK
 from reasoning_diversity.metrics.diversity import RPD, DivEqu, TokenEntropy
 from reasoning_diversity.metrics.equations import div_equ, extract_equations
@@ -24,6 +25,7 @@ def test_names() -> None:
     assert PassAtK(16, offset=32, num_samples=32).name == "pass@16_n32:64"
     assert DivEqu(subset="complete", num_samples=32).name == "div_equ@32_complete"
     assert GainAtK(16).name == "gain@16"
+    assert DivEqu(latex_delimiters=True, num_samples=16).name == "div_equ_tex@16"
 
 
 def test_pass_at_k_needs_k_samples() -> None:
@@ -50,6 +52,14 @@ def test_entropy_subset_and_num_samples() -> None:
     assert TokenEntropy(subset="correct")(record) == pytest.approx(0.4)
     assert TokenEntropy(num_samples=2)(record) == pytest.approx(0.6)
     assert np.isnan(TokenEntropy()(_record(_c(nll=None))))
+
+
+def test_div_equ_latex_delimiters() -> None:
+    text = r"Since \(x+1=2\), \[x=1\] and $y=2$ \boxed{1}"
+    assert extract_equations(text) == ["y=2"]
+    assert extract_equations(text, latex_delimiters=True) == ["x+1=2", "x=1", "y=2"]
+    assert np.isnan(div_equ([r"\(x=1\)"]))
+    assert div_equ([r"\(x=1\)", r"\(x=1\)"], latex_delimiters=True) == pytest.approx(1 / 2)
 
 
 def test_div_equ() -> None:
@@ -101,3 +111,66 @@ def test_answer_rate() -> None:
     answered = _c()
     answered.pred = "4"
     assert AnswerRate()(_record(answered, _c())) == pytest.approx(0.5)
+
+
+def test_cheap_metric_classes() -> None:
+    from reasoning_diversity.metrics.diversity import (
+        AnswerEntropy,
+        Compression,
+        TfidfCosine,
+        UniqueAnswers,
+        Vendi,
+    )
+
+    assert TfidfCosine(1, num_samples=32).name == "tfidf_1@32"
+    assert Vendi(2).name == "vendi_jaccard_2"
+    assert Vendi(1, kernel="tfidf", subset="correct").name == "vendi_tfidf_1_correct"
+    assert Compression(num_samples=32).name == "compression@32"
+
+    a, b, c = _c("x = 1 so one", correct=True), _c("y = 2 so two"), _c("x = 1 so one")
+    a.pred, b.pred, c.pred = "1", "2", None
+    record = _record(a, b, c)
+    assert UniqueAnswers()(record) == 2.0
+    assert UniqueAnswers(subset="correct")(record) == 1.0
+    assert AnswerEntropy(num_samples=1)(record) == 0.0
+    assert Vendi(1)(_record(a, c)) == pytest.approx(1.0)
+    assert Vendi(1)(_record(a, b)) > 1.0
+    assert TfidfCosine(1)(_record(a, c)) == pytest.approx(0.0)
+    assert np.isnan(TfidfCosine(1)(_record(a)))
+    assert np.isnan(Compression()(_record(a)))
+
+
+def test_evaluator_loads_one_encoder_at_a_time(monkeypatch: pytest.MonkeyPatch) -> None:
+    from reasoning_diversity import evaluation
+    from reasoning_diversity.evaluation import Evaluator
+    from reasoning_diversity.metrics.diversity import EmbeddingCosine
+
+    loaded: list[str] = []
+    log: list[str] = []
+
+    class Encoder:
+        def __init__(self, model_name: str) -> None:
+            self.model_name = model_name
+
+        def encode(self, texts: list[str]) -> np.ndarray:
+            if self.model_name not in loaded:
+                loaded.append(self.model_name)
+            assert loaded == [self.model_name]  # на GPU одна модель
+            log.append(self.model_name)
+            return np.eye(len(texts))
+
+    def release() -> None:
+        loaded.clear()
+        log.append("release")
+
+    monkeypatch.setattr(evaluation, "release_models", release)
+    metrics: list[ProblemMetric] = [
+        EmbeddingCosine(Encoder("a"), name="a1"),
+        EmbeddingCosine(Encoder("b"), name="b1"),
+        TokenEntropy(),
+        EmbeddingCosine(Encoder("a"), name="a2"),
+    ]
+    table, _ = Evaluator(metrics).evaluate([_record(_c("x"), _c("y"))])
+    assert log == ["a", "a", "release", "b", "release"]
+    # Колонки — в порядке конфига
+    assert list(table.columns)[-4:] == ["a1", "b1", "entropy", "a2"]

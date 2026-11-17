@@ -41,6 +41,7 @@ experiments/**/logs/
 experiments/**/samples/
 experiments/**/*.log
 experiments/**/*.jsonl
+experiments/**/partial.meta.json
 
 # Отладочные прогоны (make smoke)
 experiments/*_smoke/

@@ -1,31 +1,25 @@
-# Шаг 1.5 (GPU, только для RPD): сведение сэмплов к шагам → steps.jsonl.
-# Протокол авторов RPD (04_generate_summary.py): Qwen3-14B, T = 0.1, top_p = 0.95, 2048 токенов.
+# Шаг 1.5 (GPU): разметка сэмплов через LLM. Одна модель на все разметки:
+#   steps — шаги решения для RPD → steps.jsonl;
+#   code  — перевод решения в Python → code.jsonl (кодовые меры, H1).
+# Только одна разметка: '~annotators.code' или '~annotators.steps'.
 defaults:
-  - model: qwen3_14b
+  - model: qwen3_14b_fp8   # полные bf16-веса: model=qwen3_14b
+  - annotator@annotators.steps: rpd_steps
+  - annotator@annotators.code: code
+  - annotate: lite   # сколько сэмплов размечено для metrics=llm; annotate=full — 16
   - _self_
 
 run_dir: ???
 seed: 0
 
-extractor:
-  _target_: reasoning_diversity.steps.StepExtractor
-  engine:
-    _target_: reasoning_diversity.engine.VLLMEngine
-    model: ${model.name_or_path}
-    dtype: ${model.dtype}
-    max_model_len: ${model.max_model_len}
-    gpu_memory_utilization: ${model.gpu_memory_utilization}
-    seed: ${seed}
-    extra_args: ${oc.select:model.engine_args,null}
-  sampling:
-    _target_: reasoning_diversity.engine.SamplingConfig
-    n: 1
-    temperature: 0.1
-    top_p: 0.95
-    max_new_tokens: 2048
-    logprobs: null
-  enable_thinking: null  # дефолт chat template, как у авторов (у Qwen3 thinking включён)
-  skip_truncated: true   # обрезанные решения не размечаем (авторы отфильтровывали неполные)
+engine:
+  _target_: reasoning_diversity.engine.VLLMEngine
+  model: ${model.name_or_path}
+  dtype: ${model.dtype}
+  max_model_len: ${model.max_model_len}
+  gpu_memory_utilization: ${model.gpu_memory_utilization}
+  seed: ${seed}
+  extra_args: ${oc.select:model.engine_args,null}
 
 weights:  # как в sample.yaml
   download: true

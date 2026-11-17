@@ -4,7 +4,8 @@
   "dockerComposeFile": "docker-compose.yml",
   "service": "dev",
   "workspaceFolder": "/workspace",
-  "remoteUser": "ubuntu",
+  "remoteUser": "root",
+  "shutdownAction": "none",
 
   "customizations": {
     "vscode": {
@@ -36,7 +37,7 @@
     }
   },
 
-  "postCreateCommand": "git config --global --add safe.directory ${containerWorkspaceFolder} && uv sync --frozen --group gpu && uv run pre-commit install",
+  "postCreateCommand": "uv sync --frozen --group gpu && uv run pre-commit install",
 
   "forwardPorts": [8888, 6006]
 }

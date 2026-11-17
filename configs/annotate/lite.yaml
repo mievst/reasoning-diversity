@@ -1,0 +1,4 @@
+# Сколько первых сэмплов задачи размечает rd-steps и берут меры metrics=llm.
+# lite — по умолчанию (2026-11-17): вдвое быстрее разметка. Полный вариант — annotate=full
+# (одинаково в rd-steps, rd-evaluate и rd-correlate).
+num_samples: 8

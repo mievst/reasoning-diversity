@@ -1,0 +1,115 @@
+# Отдельный эксперимент: меры, которым нужна модель (GPU), на готовых сэмплах.
+#   uv run rd-steps run_dir=experiments/dapo_wave1        # steps.jsonl и code.jsonl
+#   uv run rd-evaluate run_dir=experiments/dapo_wave1 out_dir=experiments/llm/dapo_wave1 metrics=llm
+#   uv run rd-correlate root=experiments/llm analysis=llm paired=llm
+#
+# Каждая мера на эмбеддингах считается двумя энкодерами — видно, насколько она зависит от
+# энкодера: EmbeddingGemma 2 (0.7B, по умолчанию) и Qwen3-Embedding-8B (как в статье RPD,
+# сильнее на MTEB; ~16 GB); код — ещё и CodeX-SFT из DivAlgo. Меры разнообразия — по первым
+# annotate.num_samples сэмплам (8, annotate=full — 16): столько размечает rd-steps.
+defaults:
+  - /encoder@_global_.encoders.gemma: embeddinggemma2
+  - /encoder@_global_.encoders.qwen: qwen3_embedding_8b
+  - /encoder@_global_.encoders.codex: codex_sft
+  - _self_
+
+# --- Цели: те же, что в dapo ---
+pass_at_1: {_target_: reasoning_diversity.metrics.capability.PassAtK, k: 1}
+pass_at_16: {_target_: reasoning_diversity.metrics.capability.PassAtK, k: 16, num_samples: 16}
+potential_16:
+  _target_: reasoning_diversity.metrics.capability.PotentialAtK
+  k: 16
+  num_samples: 16
+  pass1: greedy
+gain_16: {_target_: reasoning_diversity.metrics.capability.GainAtK, k: 16}
+gain_16_split:
+  _target_: reasoning_diversity.metrics.capability.GainAtK
+  k: 16
+  offset: 32
+  num_samples: 32
+answer_rate: {_target_: reasoning_diversity.metrics.capability.AnswerRate}
+
+# --- Эмбеддинги трасс целиком (как в SetPO) ---
+embedding_gemma:
+  _target_: reasoning_diversity.metrics.diversity.EmbeddingCosine
+  encoder: ${encoders.gemma}
+  num_samples: ${annotate.num_samples}
+embedding_qwen:
+  _target_: reasoning_diversity.metrics.diversity.EmbeddingCosine
+  encoder: ${encoders.qwen}
+  num_samples: ${annotate.num_samples}
+  name: embedding_cosine@${annotate.num_samples}_qwen
+
+# --- RPD (steps.jsonl) ---
+rpd_score:
+  _target_: reasoning_diversity.metrics.diversity.RPD
+  encoder: ${encoders.gemma}
+  tie: first        # как в коде авторов; mean — симметричный вариант
+  aggregate: score
+  num_samples: ${annotate.num_samples}
+rpd_mean:
+  _target_: reasoning_diversity.metrics.diversity.RPD
+  encoder: ${encoders.gemma}
+  tie: first
+  aggregate: mean
+  num_samples: ${annotate.num_samples}
+rpd_score_qwen:
+  _target_: reasoning_diversity.metrics.diversity.RPD
+  encoder: ${encoders.qwen}
+  tie: first
+  aggregate: score
+  num_samples: ${annotate.num_samples}
+  name: rpd_score@${annotate.num_samples}_qwen
+rpd_mean_qwen:
+  _target_: reasoning_diversity.metrics.diversity.RPD
+  encoder: ${encoders.qwen}
+  tie: first
+  aggregate: mean
+  num_samples: ${annotate.num_samples}
+  name: rpd_mean@${annotate.num_samples}_qwen
+
+# --- Код (code.jsonl): только переводы, которые дали ответ трассы ---
+code_match:
+  _target_: reasoning_diversity.metrics.diversity.CodeMatchRate
+  num_samples: ${annotate.num_samples}
+# Расстояние правки AST (как в DRY-SFT)
+code_ast:
+  _target_: reasoning_diversity.metrics.diversity.CodeAst
+  num_samples: ${annotate.num_samples}
+code_ast_any:
+  _target_: reasoning_diversity.metrics.diversity.CodeAst
+  num_samples: ${annotate.num_samples}
+  matched_only: false
+# Ближе всего к DRY-SFT: только верные решения («passing solutions»; у них первые 10 сэмплов)
+code_ast_dry:
+  _target_: reasoning_diversity.metrics.diversity.CodeAst
+  num_samples: ${annotate.num_samples}
+  subset: correct
+code_signature:
+  _target_: reasoning_diversity.metrics.diversity.CodeSignature
+  num_samples: ${annotate.num_samples}
+# Vendi по эмбеддингам CodeX-SFT (как в DivAlgo — там по верным решениям)
+code_vendi:
+  _target_: reasoning_diversity.metrics.diversity.CodeVendi
+  encoder: ${encoders.codex}
+  num_samples: ${annotate.num_samples}
+code_vendi_correct:
+  _target_: reasoning_diversity.metrics.diversity.CodeVendi
+  encoder: ${encoders.codex}
+  num_samples: ${annotate.num_samples}
+  subset: correct
+# Косинусное расстояние эмбеддингов кода: три энкодера
+code_embedding_gemma:
+  _target_: reasoning_diversity.metrics.diversity.CodeEmbedding
+  encoder: ${encoders.gemma}
+  num_samples: ${annotate.num_samples}
+code_embedding_qwen:
+  _target_: reasoning_diversity.metrics.diversity.CodeEmbedding
+  encoder: ${encoders.qwen}
+  num_samples: ${annotate.num_samples}
+  name: code_embedding@${annotate.num_samples}_qwen
+code_embedding_codex:
+  _target_: reasoning_diversity.metrics.diversity.CodeEmbedding
+  encoder: ${encoders.codex}
+  num_samples: ${annotate.num_samples}
+  name: code_embedding@${annotate.num_samples}_codex

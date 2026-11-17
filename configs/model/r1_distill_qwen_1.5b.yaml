@@ -9,4 +9,5 @@ stage: distill
 dtype: bfloat16
 max_model_len: 18432
 max_new_tokens: 16384
+chunk_size: 50   # ответы до 16K токенов: порция держит RAM в пределах ~8 GB, до ~26 GB в худшем случае
 gpu_memory_utilization: 0.9

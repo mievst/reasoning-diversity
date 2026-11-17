@@ -1,0 +1,14 @@
+# Сведение решения к 3–5 шагам для RPD. Протокол авторов (04_generate_summary.py): T = 0.1,
+# top_p = 0.95, thinking по умолчанию chat template, но 2048 токенов — у нас больше: с
+# thinking модель не успевала дойти до JSON с шагами
+_target_: reasoning_diversity.steps.StepExtractor
+sampling:
+  _target_: reasoning_diversity.engine.SamplingConfig
+  n: 1
+  temperature: 0.1
+  top_p: 0.95
+  max_new_tokens: 8192
+  logprobs: null
+enable_thinking: null  # дефолт chat template, как у авторов (у Qwen3 thinking включён)
+skip_truncated: true   # обрезанные решения не размечаем (авторы отфильтровывали неполные)
+num_samples: ${annotate.num_samples}  # первые сэмплы задачи: configs/annotate/

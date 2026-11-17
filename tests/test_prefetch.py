@@ -6,7 +6,7 @@ def test_collect_reads_sweeps_and_extras():
     items = collect(["dapo_wave1", "dapo_wave2", "dapo_wave3"], extras=True)
     repos = [(i.repo_id, i.repo_type) for i in items]
     assert len(repos) == len(set(repos))
-    assert ("Qwen/Qwen3-14B", "model") in repos
+    assert ("Qwen/Qwen3-14B-FP8", "model") in repos
     assert ("google/embeddinggemma-2", "model") in repos
     assert ("HuggingFaceH4/MATH-500", "dataset") in repos
     # одна и та же модель в двух карточках (qwen3.5_9b и qwen3.5_9b_think) качается один раз
@@ -17,8 +17,8 @@ def test_collect_without_extras_has_only_sweep_models():
     items = collect(["dapo_debug"], extras=False)
     assert {i.repo_id for i in items} == {"Qwen/Qwen3-0.6B-Base", "Qwen/Qwen3-0.6B"}
     waves = [experiment_models(f"dapo_wave{i}") for i in (1, 2, 3)]
-    assert [len(w) for w in waves] == [14, 16, 9]
-    assert len({m for w in waves for m in w}) == 39  # волны не пересекаются
+    assert [len(w) for w in waves] == [14, 16, 5]
+    assert len({m for w in waves for m in w}) == 35  # волны не пересекаются
 
 
 def test_patterns_fall_back_to_bin_without_safetensors():

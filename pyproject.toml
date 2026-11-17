@@ -9,6 +9,7 @@ readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "datasets>=5.1.0",
+    "edist>=1.2",
     "hydra-core>=1.3.7",
     "math-verify>=0.9.0",
     "matplotlib>=3.11.2",
@@ -24,9 +25,9 @@ rd-steps = "reasoning_diversity.cli.steps:main"
 rd-evaluate = "reasoning_diversity.cli.evaluate:main"
 rd-correlate = "reasoning_diversity.cli.correlate:main"
 rd-prefetch = "reasoning_diversity.cli.prefetch:main"
+rd-waves = "reasoning_diversity.cli.waves:main"
 
 # gpu: vLLM (только Linux — ставится в контейнере) и энкодер эмбеддингов.
-# Стек для RL (verl / TRL) добавим после встречи с куратором.
 [dependency-groups]
 dev = [
     "ruff>=0.17.1",

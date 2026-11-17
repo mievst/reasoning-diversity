@@ -7,6 +7,6 @@ name_or_path: allenai/Olmo-3-7B-RL-Zero-Math
 family: olmo3-7b   # линия обучения: модели одной семьи сравниваем между собой
 stage: rl-zero
 dtype: bfloat16
-max_model_len: 8192
-max_new_tokens: 4096
+max_model_len: 9216
+max_new_tokens: 8192
 gpu_memory_utilization: 0.9

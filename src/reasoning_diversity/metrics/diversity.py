@@ -8,7 +8,17 @@ import numpy as np
 from reasoning_diversity.metrics.base import ProblemMetric
 from reasoning_diversity.metrics.embedding import pairwise_cosine_diversity
 from reasoning_diversity.metrics.equations import div_equ
+from reasoning_diversity.metrics.lexical import (
+    answer_counts,
+    answer_entropy,
+    compression_diversity,
+    jaccard_similarity,
+    tfidf_cosine_diversity,
+    tfidf_similarity,
+    vendi_score,
+)
 from reasoning_diversity.metrics.ngram import distinct_n, pairwise_ngram_diversity
+from reasoning_diversity.metrics.program import signature_diversity, tree_edit_diversity
 from reasoning_diversity.metrics.rpd import Tie, rpd_matrix, rpd_mean, rpd_score
 from reasoning_diversity.records import Completion, ProblemSamples
 
@@ -38,15 +48,25 @@ class TokenEntropy(ProblemMetric):
 
 
 class DivEqu(ProblemMetric):
-    """Div-Equ (Diversity-Aware PO): доля уникальных уравнений в ответах на задачу."""
+    r"""Div-Equ (Diversity-Aware PO): доля уникальных уравнений в ответах на задачу.
+
+    Args:
+        latex_delimiters: Искать формулы и в ``\(...\)``, ``\[...\]``, не только в ``$...$``
+            (имя ``div_equ_tex``); по умолчанию — как у авторов.
+    """
+
+    def __init__(self, latex_delimiters: bool = False, **kwargs) -> None:
+        """Задать, какие формулы искать."""
+        self.latex_delimiters = latex_delimiters
+        super().__init__(**kwargs)
 
     def base_name(self) -> str:
-        """``div_equ``."""
-        return "div_equ"
+        """``div_equ`` или ``div_equ_tex``."""
+        return "div_equ_tex" if self.latex_delimiters else "div_equ"
 
     def compute(self, record: ProblemSamples, completions: list[Completion]) -> float:  # noqa: ARG002
         """|уникальные| / |все| уравнения; nan, если уравнений нет."""
-        return div_equ([c.text for c in completions])
+        return div_equ([c.text for c in completions], self.latex_delimiters)
 
 
 class DistinctN(ProblemMetric):
@@ -78,6 +98,84 @@ class PairwiseNgram(DistinctN):
     def compute(self, record: ProblemSamples, completions: list[Completion]) -> float:  # noqa: ARG002
         """Попарная n-граммная дистанция."""
         return pairwise_ngram_diversity([c.text for c in completions], self.n)
+
+
+class TfidfCosine(DistinctN):
+    """Среднее по парам косинусное расстояние TF-IDF векторов n-грамм (разреженные векторы)."""
+
+    min_samples: ClassVar[int] = 2
+
+    def base_name(self) -> str:
+        """``tfidf_n``."""
+        return f"tfidf_{self.n}"
+
+    def compute(self, record: ProblemSamples, completions: list[Completion]) -> float:  # noqa: ARG002
+        """Попарная TF-IDF дистанция."""
+        return tfidf_cosine_diversity([c.text for c in completions], self.n)
+
+
+class Vendi(DistinctN):
+    """Vendi Score — эффективное число разных ответов (от 1 до числа сэмплов).
+
+    Args:
+        n: Порядок n-грамм.
+        kernel: Сходство ответов: ``jaccard`` множеств n-грамм или ``tfidf`` (косинус).
+    """
+
+    min_samples: ClassVar[int] = 2
+
+    def __init__(self, n: int, kernel: str = "jaccard", **kwargs) -> None:
+        """Задать ядро сходства."""
+        self.kernel = kernel
+        super().__init__(n, **kwargs)
+
+    def base_name(self) -> str:
+        """``vendi_jaccard_n`` / ``vendi_tfidf_n``."""
+        return f"vendi_{self.kernel}_{self.n}"
+
+    def compute(self, record: ProblemSamples, completions: list[Completion]) -> float:  # noqa: ARG002
+        """Vendi Score по матрице сходства ответов."""
+        texts = [c.text for c in completions]
+        similarity = tfidf_similarity if self.kernel == "tfidf" else jaccard_similarity
+        return vendi_score(similarity(texts, self.n))
+
+
+class Compression(ProblemMetric):
+    """Сжатие: архив всех ответов вместе / сумма архивов по отдельности (1 — общего нет)."""
+
+    min_samples: ClassVar[int] = 2
+
+    def base_name(self) -> str:
+        """``compression``."""
+        return "compression"
+
+    def compute(self, record: ProblemSamples, completions: list[Completion]) -> float:  # noqa: ARG002
+        """Доля несжимаемого между ответами."""
+        return compression_diversity([c.text for c in completions])
+
+
+class UniqueAnswers(ProblemMetric):
+    """Число разных финальных ответов среди сэмплов (покрытие по ответам)."""
+
+    def base_name(self) -> str:
+        """``unique_answers``."""
+        return "unique_answers"
+
+    def compute(self, record: ProblemSamples, completions: list[Completion]) -> float:  # noqa: ARG002
+        """Число разных ответов; 0, если ответа нет ни в одном сэмпле."""
+        return float(len(answer_counts([c.pred for c in completions])))
+
+
+class AnswerEntropy(ProblemMetric):
+    """Энтропия распределения финальных ответов (наты); сэмплы без ответа не считаются."""
+
+    def base_name(self) -> str:
+        """``answer_entropy``."""
+        return "answer_entropy"
+
+    def compute(self, record: ProblemSamples, completions: list[Completion]) -> float:  # noqa: ARG002
+        """Энтропия ответов; nan, если ответа нет ни в одном сэмпле."""
+        return answer_entropy([c.pred for c in completions])
 
 
 class EmbeddingCosine(ProblemMetric):
@@ -136,3 +234,119 @@ class RPD(ProblemMetric):
         embeddings = [flat[lo:hi] for lo, hi in pairwise(bounds)]
         dist = rpd_matrix(embeddings, self.tie)
         return rpd_score(dist) if self.aggregate == "score" else rpd_mean(dist)
+
+
+class CodeMetric(ProblemMetric):
+    """Мера по переводам решений в Python (нужен code.jsonl от rd-steps).
+
+    Args:
+        matched_only: Брать только переводы, которые исполнились и дали ответ трассы:
+            остальные могли потерять или подменить решение.
+        **kwargs: Общие параметры метрики.
+    """
+
+    requires: ClassVar[frozenset[str]] = frozenset({"code"})
+    min_samples: ClassVar[int] = 2
+
+    def __init__(self, matched_only: bool = True, **kwargs) -> None:
+        """Задать фильтр переводов."""
+        self.matched_only = matched_only
+        super().__init__(**kwargs)
+
+    def default_name(self) -> str:
+        """Как у ``ProblemMetric``, ``_any`` — с непроверенными переводами."""
+        return super().default_name() + ("" if self.matched_only else "_any")
+
+    def select(self, record: ProblemSamples) -> list[Completion]:
+        """Сэмплы с переводом (и, если ``matched_only``, с совпавшим ответом)."""
+        return [
+            c
+            for c in super().select(record)
+            if c.code is not None and (c.code["matches"] or not self.matched_only)
+        ]
+
+    @staticmethod
+    def codes(completions: list[Completion]) -> list[str]:
+        """Тексты программ."""
+        return [c.code["code"] for c in completions if c.code is not None]
+
+
+class CodeAst(CodeMetric):
+    """Расстояние правки AST программ по парам / размер самого большого AST (как в DRY-SFT)."""
+
+    def base_name(self) -> str:
+        """``code_ast``."""
+        return "code_ast"
+
+    def compute(self, record: ProblemSamples, completions: list[Completion]) -> float:  # noqa: ARG002
+        """AST-разнообразие."""
+        return tree_edit_diversity(self.codes(completions))
+
+
+class CodeSignature(CodeMetric):
+    """Попарный 1 − Jaccard сигнатур программ (вызовы функций и управляющие конструкции)."""
+
+    def base_name(self) -> str:
+        """``code_signature``."""
+        return "code_signature"
+
+    def compute(self, record: ProblemSamples, completions: list[Completion]) -> float:  # noqa: ARG002
+        """Разнообразие сигнатур."""
+        return signature_diversity(self.codes(completions))
+
+
+class CodeEmbedding(CodeMetric):
+    """Попарное косинусное расстояние эмбеддингов программ."""
+
+    def __init__(self, encoder: Any, **kwargs) -> None:
+        """Задать энкодер."""
+        self.encoder = encoder
+        super().__init__(**kwargs)
+
+    def base_name(self) -> str:
+        """``code_embedding``."""
+        return "code_embedding"
+
+    def compute(self, record: ProblemSamples, completions: list[Completion]) -> float:  # noqa: ARG002
+        """Косинусное разнообразие программ."""
+        return pairwise_cosine_diversity(self.encoder.encode(self.codes(completions)))
+
+
+class CodeVendi(CodeEmbedding):
+    """Vendi Score по косинусам эмбеддингов программ (как в DivAlgo, Jangra & Muresan).
+
+    «Эффективное число разных алгоритмов»: от 1 до числа программ. В DivAlgo эмбеддинги —
+    от CodeX-SFT (``encoder/codex_sft.yaml``), по верным решениям.
+    """
+
+    def base_name(self) -> str:
+        """``code_vendi``."""
+        return "code_vendi"
+
+    def compute(self, record: ProblemSamples, completions: list[Completion]) -> float:  # noqa: ARG002
+        """Vendi по матрице косинусов."""
+        embeddings = self.encoder.encode(self.codes(completions))
+        normed = embeddings / np.linalg.norm(embeddings, axis=1, keepdims=True).clip(min=1e-12)
+        return vendi_score(normed @ normed.T)
+
+
+class CodeMatchRate(CodeMetric):
+    """Доля переводов, которые исполнились и дали ответ трассы (верность перевода)."""
+
+    min_samples: ClassVar[int] = 1
+
+    def __init__(self, **kwargs) -> None:
+        """Считается по всем переводам."""
+        super().__init__(matched_only=False, **kwargs)
+
+    def default_name(self) -> str:
+        """``code_match`` без суффикса ``_any``."""
+        return ProblemMetric.default_name(self)
+
+    def base_name(self) -> str:
+        """``code_match``."""
+        return "code_match"
+
+    def compute(self, record: ProblemSamples, completions: list[Completion]) -> float:  # noqa: ARG002
+        """Доля совпавших."""
+        return float(np.mean([bool(c.code and c.code["matches"]) for c in completions]))

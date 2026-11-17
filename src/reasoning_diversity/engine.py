@@ -4,6 +4,7 @@
 (n сэмплов) и жадный (для pass@1 в Potential@k), или извлечение шагов для RPD.
 """
 
+import zlib
 from dataclasses import dataclass
 from typing import Any
 
@@ -70,18 +71,64 @@ class VLLMEngine:
         """Токенизатор модели."""
         return self.llm.get_tokenizer()
 
-    def _params(self, sampling: SamplingConfig) -> Any:
+    def _params(self, sampling: SamplingConfig, **overrides: Any) -> Any:
         from vllm import SamplingParams  # ty: ignore[unresolved-import]
 
-        return SamplingParams(
-            n=sampling.n,
-            temperature=sampling.temperature,
-            top_p=sampling.top_p,
-            top_k=sampling.top_k,
-            max_tokens=sampling.max_new_tokens,
-            seed=self.seed,
-            logprobs=sampling.logprobs,
-        )
+        params = {
+            "n": sampling.n,
+            "temperature": sampling.temperature,
+            "top_p": sampling.top_p,
+            "top_k": sampling.top_k,
+            "max_tokens": sampling.max_new_tokens,
+            "seed": self.seed,
+            "logprobs": sampling.logprobs,
+        }
+        return SamplingParams(**(params | overrides))
+
+    def extend(
+        self, records: list[ProblemSamples], prompts: list[str], sampling: SamplingConfig
+    ) -> int:
+        """Дописать обрезанные по длине ответы до ``sampling.max_new_tokens`` (на месте).
+
+        Сэмплирование авторегрессионное, поэтому продолжение с того же префикса с теми же
+        параметрами даёт то же распределение, что генерация сразу с большим лимитом.
+        Префикс токенизируется заново из текста; на стыке токенизация может разойтись с
+        исходной, влияние пренебрежимо. У каждого ответа свой сид.
+
+        Returns:
+            Сколько ответов дописывали.
+        """
+        todo = [
+            (completion, prompt, f"{self.seed}/{record.problem.id}/{i}")
+            for record, prompt in zip(records, prompts, strict=True)
+            for i, completion in enumerate(record.completions)
+            if completion.finish_reason == "length"
+            and completion.num_tokens < sampling.max_new_tokens
+        ]
+        if not todo:
+            return 0
+        params = [
+            self._params(
+                sampling,
+                n=1,
+                max_tokens=sampling.max_new_tokens - completion.num_tokens,
+                seed=zlib.crc32(key.encode()),
+            )
+            for completion, _, key in todo
+        ]
+        outputs = self.llm.generate([prompt + c.text for c, prompt, _ in todo], params)
+        for (completion, _, _), output in zip(todo, outputs, strict=True):
+            out = output.outputs[0]
+            added = len(out.token_ids)
+            total = completion.num_tokens + added
+            if completion.mean_nll is not None and out.cumulative_logprob is not None and total:
+                completion.mean_nll = (
+                    completion.mean_nll * completion.num_tokens - out.cumulative_logprob
+                ) / total
+            completion.text += out.text
+            completion.num_tokens = total
+            completion.finish_reason = out.finish_reason
+        return len(todo)
 
     def generate(
         self, problems: list[Problem], prompts: list[str], sampling: SamplingConfig

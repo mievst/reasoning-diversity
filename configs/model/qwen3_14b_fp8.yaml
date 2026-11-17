@@ -1,0 +1,12 @@
+# Разметчик для rd-steps (шаги RPD, перевод в код): Qwen3-14B из статьи RPD, официальные веса
+# FP8 (~15 GB вместо ~28 GB) — на A100-40GB остаётся больше места под KV-кэш. Ampere не умеет
+# FP8 в железе: vLLM считает в bf16, распаковывая веса на лету (Marlin), качество как у FP8.
+# Окно: решение до ~9K токенов + промпт + 8K на ответ с рассуждениями (родное окно — 32K)
+name: qwen3_14b_fp8
+name_or_path: Qwen/Qwen3-14B-FP8
+family: qwen3-14b
+stage: extractor
+dtype: bfloat16
+max_model_len: 20480
+max_new_tokens: 8192
+gpu_memory_utilization: 0.9

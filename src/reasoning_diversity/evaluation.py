@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 
 from reasoning_diversity.metrics.base import ProblemMetric
+from reasoning_diversity.metrics.embedding import release_models
 from reasoning_diversity.records import ProblemSamples
 
 log = logging.getLogger(__name__)
@@ -21,7 +22,15 @@ def available_artifacts(records: list[ProblemSamples]) -> set[str]:
         available.add("greedy")
     if any(c.steps is not None for c in completions):
         available.add("steps")
+    if any(c.code is not None for c in completions):
+        available.add("code")
     return available
+
+
+def encoder_of(metric: ProblemMetric) -> str | None:
+    """Модель эмбеддингов, которая нужна метрике; None — метрике модель не нужна."""
+    encoder = getattr(metric, "encoder", None)
+    return None if encoder is None else encoder.model_name
 
 
 def _uses_weights(metric: ProblemMetric) -> bool:
@@ -80,12 +89,24 @@ class Evaluator:
             }
             if record.greedy is not None:
                 row["greedy_correct"] = record.greedy.correct
-            for metric in active:
-                row[metric.name] = metric(record)
-                if _uses_weights(metric):
-                    row[f"{metric.name}__weight"] = metric.weight(record)
             rows.append(row)
         table = pd.DataFrame(rows)
+
+        # Метрики идут группами по модели эмбеддингов: модель грузится, считаются все её
+        # метрики, модель выгружается. На GPU в каждый момент одна модель
+        columns = {}
+        ordered = sorted(active, key=lambda m: (encoder_of(m) is not None, encoder_of(m) or ""))
+        for i, metric in enumerate(ordered):
+            columns[metric.name] = [metric(record) for record in records]
+            if _uses_weights(metric):
+                columns[f"{metric.name}__weight"] = [metric.weight(r) for r in records]
+            encoder = encoder_of(metric)
+            following = encoder_of(ordered[i + 1]) if i + 1 < len(ordered) else None
+            if encoder is not None and encoder != following:
+                release_models()
+        names = [m.name for m in active]
+        names = [c for name in names for c in (name, f"{name}__weight") if c in columns]
+        table = pd.concat([table, pd.DataFrame({c: columns[c] for c in names})], axis=1)
 
         metrics = {}
         for metric in active:
@@ -116,4 +137,9 @@ class Evaluator:
             )
         if "steps" in available:
             summary["steps_coverage"] = float(np.mean([c.steps is not None for c in completions]))
+        if "code" in available:
+            summary["code_coverage"] = float(np.mean([c.code is not None for c in completions]))
+            # Доля переводов, которые исполнились и дали ответ трассы
+            translated = [c.code for c in completions if c.code is not None]
+            summary["code_match"] = float(np.mean([code["matches"] for code in translated]))
         return table, summary

@@ -1,0 +1,10 @@
+# CodeX-SFT из DivAlgo (Jangra & Muresan, arXiv 2610.19157): SFR-Embedding-Code-2B, дообученный
+# на оценках LLM-судей «тот же алгоритм / другой»; ~3B, CC-BY-4.0. Обучали на решениях задач по
+# программированию (в их датасете — C++), у нас — Python-переводы математики: вне домена.
+# Загрузка и пулинг — как в примере из карточки модели; там же окно 2048 токенов
+_target_: reasoning_diversity.metrics.embedding.MeanPoolEncoder
+model: jangraanubhav/codex-sft
+max_length: 2048
+dtype: bfloat16
+batch_size: 8
+revision: null   # чужой код модели (trust_remote_code); зафиксировать коммит при первом прогоне

@@ -1,0 +1,29 @@
+# metrics=dapo + текстовые меры (CPU, без модели): n-граммы, TF-IDF, Vendi, сжатие.
+# Считаются долго (~70% времени rd-evaluate), а сигнала сверх разнообразия ответов
+# в волне 1 не дали, поэтому вынесены из metrics=dapo.
+#   uv run rd-evaluate run_dir=... metrics=dapo_lexical
+defaults:
+  - dapo
+  - _self_
+
+distinct_2: {_target_: reasoning_diversity.metrics.diversity.DistinctN, n: 2}
+pairwise_ngram_2: {_target_: reasoning_diversity.metrics.diversity.PairwiseNgram, n: 2}
+distinct_1: {_target_: reasoning_diversity.metrics.diversity.DistinctN, n: 1}
+distinct_3: {_target_: reasoning_diversity.metrics.diversity.DistinctN, n: 3}
+pairwise_ngram_1: {_target_: reasoning_diversity.metrics.diversity.PairwiseNgram, n: 1}
+pairwise_ngram_3: {_target_: reasoning_diversity.metrics.diversity.PairwiseNgram, n: 3}
+tfidf_1: {_target_: reasoning_diversity.metrics.diversity.TfidfCosine, n: 1}
+tfidf_2: {_target_: reasoning_diversity.metrics.diversity.TfidfCosine, n: 2}
+vendi_jaccard_2: {_target_: reasoning_diversity.metrics.diversity.Vendi, n: 2}
+vendi_tfidf_1: {_target_: reasoning_diversity.metrics.diversity.Vendi, n: 1, kernel: tfidf}
+compression: {_target_: reasoning_diversity.metrics.diversity.Compression}
+pairwise_ngram_2_split:
+  {_target_: reasoning_diversity.metrics.diversity.PairwiseNgram, n: 2, num_samples: 32}
+tfidf_1_split: {_target_: reasoning_diversity.metrics.diversity.TfidfCosine, n: 1, num_samples: 32}
+vendi_jaccard_2_split:
+  {_target_: reasoning_diversity.metrics.diversity.Vendi, n: 2, num_samples: 32}
+compression_split: {_target_: reasoning_diversity.metrics.diversity.Compression, num_samples: 32}
+pairwise_ngram_2_correct:
+  {_target_: reasoning_diversity.metrics.diversity.PairwiseNgram, n: 2, subset: correct}
+tfidf_1_correct: {_target_: reasoning_diversity.metrics.diversity.TfidfCosine, n: 1, subset: correct}
+compression_correct: {_target_: reasoning_diversity.metrics.diversity.Compression, subset: correct}

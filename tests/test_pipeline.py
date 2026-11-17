@@ -9,10 +9,12 @@ import pytest
 from hydra import compose, initialize_config_dir
 from hydra.utils import instantiate
 
-from reasoning_diversity.analysis import CorrelationAnalysis
+from reasoning_diversity.analysis import CorrelationAnalysis, correlate
 from reasoning_diversity.cli import CONFIG_DIR
 from reasoning_diversity.cli.evaluate import evaluate_run
+from reasoning_diversity.engine import SamplingConfig
 from reasoning_diversity.evaluation import Evaluator
+from reasoning_diversity.grading import MathVerifyGrader
 from reasoning_diversity.prompts import PromptTemplate
 from reasoning_diversity.records import (
     Completion,
@@ -24,6 +26,7 @@ from reasoning_diversity.records import (
     write_jsonl,
     write_steps,
 )
+from reasoning_diversity.steps import StepExtractor
 
 MODELS = sorted(p.stem for p in (Path(CONFIG_DIR) / "model").glob("*.yaml"))
 EXPERIMENTS = sorted(p.stem for p in (Path(CONFIG_DIR) / "experiment").glob("*.yaml"))
@@ -95,7 +98,10 @@ def test_experiments_compose(experiment: str) -> None:
 
 def test_other_configs_compose() -> None:
     steps = _compose("steps", ["run_dir=/tmp/run"])
-    assert steps.extractor.sampling.temperature == pytest.approx(0.1)
+    assert steps.annotators.steps.sampling.temperature == pytest.approx(0.1)
+    assert set(steps.annotators) == {"steps", "code"}
+    # Окно разметчика вмещает решение до 8K токенов, промпт и ответ
+    assert steps.model.max_model_len - steps.annotators.code.sampling.max_new_tokens >= 10_000
     correlate = _compose("correlate", ["root=/tmp/run"])
     assert "potential@16_n16" in correlate.analysis.y
     assert "div_equ@16" in correlate.paired.metrics
@@ -116,11 +122,13 @@ def test_qwen_math_prompt_fields() -> None:
 
 
 def test_metric_names_match_analysis() -> None:
-    metrics = instantiate(_compose("evaluate", ["run_dir=/tmp/run", "metrics=dapo"]).metrics)
+    metrics = instantiate(
+        _compose("evaluate", ["run_dir=/tmp/run", "metrics=dapo_lexical"]).metrics
+    )
     names = {m.name for m in metrics.values()}
     correlate = _compose("correlate", ["root=/tmp/run"])
     assert set(correlate.analysis.x) | set(correlate.analysis.y) <= names
-    # Метрики парного разбора: из набора dapo + пер-задачные колонки Evaluator
+    # Анализ знает и текстовые меры (metrics=dapo_lexical); без них колонки просто пропускаются
     assert set(correlate.paired.metrics) <= names | {"mean_num_tokens", "truncated_frac"}
 
 
@@ -214,3 +222,160 @@ def test_sample_skips_finished_run(tmp_path: Path) -> None:
 
     other = run_meta(_compose("sample", ["greedy=enabled", "sampling.n=4"]), num_problems=5)
     assert not is_done(tmp_path, other, files)  # другие параметры — перезапуск
+
+
+class _FakeEngine:
+    """Вместо vLLM: отвечает верно и запоминает порции; может упасть на заданной порции."""
+
+    def __init__(self, fail_at: int | None = None) -> None:
+        self.chunks: list[list[str]] = []
+        self.fail_at = fail_at
+
+    def generate(
+        self,
+        problems: list[Problem],
+        prompts: list[str],  # noqa: ARG002
+        sampling: SamplingConfig,  # noqa: ARG002
+    ) -> list[ProblemSamples]:
+        if self.fail_at == len(self.chunks):
+            raise RuntimeError("упали посередине")
+        self.chunks.append([p.id for p in problems])
+        return [ProblemSamples(p, [Completion(r"\boxed{1}", 3, 0.5, "stop")]) for p in problems]
+
+
+def _pass_args(num: int = 5) -> tuple[list[Problem], list[str], SamplingConfig]:
+    problems = [Problem(str(i), "q", "1") for i in range(num)]
+    return problems, ["prompt"] * num, SamplingConfig(n=1)
+
+
+def test_run_pass_writes_chunks_and_renames(tmp_path: Path) -> None:
+    from reasoning_diversity.cli.sample import run_pass
+
+    problems, prompts, sampling = _pass_args()
+    path = tmp_path / "samples.jsonl"
+    engine = _FakeEngine()
+    run_pass(engine, MathVerifyGrader(), problems, prompts, sampling, path, chunk_size=2)
+
+    assert engine.chunks == [["0", "1"], ["2", "3"], ["4"]]
+    assert [r.problem.id for r in read_jsonl(path)] == ["0", "1", "2", "3", "4"]
+    assert all(r.num_correct == 1 for r in read_jsonl(path))
+    assert not (tmp_path / "samples.partial.jsonl").exists()
+
+
+def test_run_pass_resumes_after_crash(tmp_path: Path) -> None:
+    from reasoning_diversity.cli.sample import run_pass
+
+    problems, prompts, sampling = _pass_args()
+    path = tmp_path / "samples.jsonl"
+    grader = MathVerifyGrader()
+    with pytest.raises(RuntimeError):
+        run_pass(_FakeEngine(fail_at=1), grader, problems, prompts, sampling, path, chunk_size=2)
+    assert not path.exists()
+
+    # Оборванная запись последней строки не должна попасть в результат
+    partial = tmp_path / "samples.partial.jsonl"
+    with partial.open("a", encoding="utf-8") as f:
+        f.write('{"problem": {"id": "2"')
+
+    engine = _FakeEngine()
+    run_pass(engine, grader, problems, prompts, sampling, path, chunk_size=2)
+    assert engine.chunks == [["2", "3"], ["4"]]
+    assert [r.problem.id for r in read_jsonl(path)] == ["0", "1", "2", "3", "4"]
+
+
+def test_run_pass_restarts_on_foreign_partial(tmp_path: Path) -> None:
+    from reasoning_diversity.cli.sample import run_pass
+
+    problems, prompts, sampling = _pass_args(2)
+    path = tmp_path / "samples.jsonl"
+    write_jsonl(tmp_path / "samples.partial.jsonl", [ProblemSamples(Problem("x", "q", "1"))])
+    engine = _FakeEngine()
+    run_pass(engine, MathVerifyGrader(), problems, prompts, sampling, path, chunk_size=2)
+    assert engine.chunks == [["0", "1"]]
+
+
+def test_prepare_run_keeps_only_same_params(tmp_path: Path) -> None:
+    from reasoning_diversity.cli.sample import PARTIAL_META, prepare_run, run_meta
+
+    files = ["samples.jsonl", "greedy.jsonl"]
+    meta = run_meta(_compose("sample", ["greedy=enabled", "benchmark.limit=5"]), num_problems=5)
+    prepare_run(tmp_path, meta, files, resume=True)
+    assert (tmp_path / PARTIAL_META).exists()
+
+    (tmp_path / "samples.jsonl").write_text("готовый проход\n", encoding="utf-8")
+    (tmp_path / "greedy.partial.jsonl").write_text("порция\n", encoding="utf-8")
+    prepare_run(tmp_path, meta, files, resume=True)  # те же параметры — всё на месте
+    assert (tmp_path / "samples.jsonl").exists()
+    assert (tmp_path / "greedy.partial.jsonl").exists()
+
+    other = run_meta(_compose("sample", ["greedy=enabled", "sampling.n=4"]), num_problems=5)
+    prepare_run(tmp_path, other, files, resume=True)  # другие — начинаем заново
+    assert not (tmp_path / "samples.jsonl").exists()
+    assert not (tmp_path / "greedy.partial.jsonl").exists()
+
+
+@pytest.mark.parametrize(("annotate", "k"), [("lite", 8), ("full", 16)])
+def test_llm_experiment_configs_match(annotate: str, k: int) -> None:
+    steps = _compose("steps", ["run_dir=/tmp/run", f"annotate={annotate}"])
+    assert {instantiate(a).num_samples for a in steps.annotators.values()} == {k}
+    cfg = _compose(
+        "evaluate", ["run_dir=/tmp/run", "out_dir=/tmp/out", "metrics=llm", f"annotate={annotate}"]
+    )
+    metrics = instantiate(cfg.metrics)
+    names = {m.name for m in metrics.values()}
+    # Каждая мера на эмбеддингах — двумя энкодерами
+    gemma, qwen = metrics["rpd_score"].encoder, metrics["rpd_score_qwen"].encoder
+    assert gemma.model_name != qwen.model_name
+    assert f"rpd_score@{k}" in names
+    correlate = _compose(
+        "correlate", ["root=/tmp/run", "analysis=llm", "paired=llm", f"annotate={annotate}"]
+    )
+    assert set(correlate.analysis.x) | set(correlate.analysis.y) <= names
+    assert set(correlate.analysis.per_problem_y) <= names
+    assert set(correlate.paired.metrics) <= names | {"mean_num_tokens", "truncated_frac"}
+    assert correlate.analysis.groups.strong.column == "greedy_accuracy"
+
+
+def test_evaluate_run_writes_to_out_dir(tmp_path: Path, records: list[ProblemSamples]) -> None:
+    run_dir, out_dir = tmp_path / "wave" / "model", tmp_path / "rpd" / "wave" / "model"
+    run_dir.mkdir(parents=True)
+    write_jsonl(run_dir / "samples.jsonl", records)
+    (run_dir / "meta.json").write_text('{"model": "m"}', encoding="utf-8")
+
+    cfg = _compose("evaluate", ["run_dir=/tmp/run", "~metrics.embedding", "~metrics.rpd"])
+    evaluate_run(run_dir, Evaluator(list(instantiate(cfg.metrics).values())), out_dir=out_dir)
+
+    assert (out_dir / "results.json").exists()
+    assert (out_dir / "per_problem.parquet").exists()
+    assert json.loads((out_dir / "meta.json").read_text(encoding="utf-8"))["model"] == "m"
+    assert not (run_dir / "results.json").exists()
+
+
+def test_step_extractor_limits_samples(records: list[ProblemSamples]) -> None:
+    class Engine:
+        max_model_len = 100_000
+
+        class tokenizer:  # noqa: N801
+            encode = staticmethod(str.split)
+
+        def chat(self, conversations: list, sampling: object, kwargs: object) -> list[str]:  # noqa: ARG002
+            return ["" for _ in conversations]
+
+    prompts_seen = []
+    engine = Engine()
+    original = engine.chat
+
+    def chat(conversations: list, sampling: object, kwargs: object) -> list[str]:
+        prompts_seen.extend(conversations)
+        return original(conversations, sampling, kwargs)
+
+    engine.chat = chat  # ty: ignore[invalid-assignment]
+    sampling = SamplingConfig(max_new_tokens=10)
+    StepExtractor(sampling, num_samples=1).annotate(engine, records)  # ty: ignore[invalid-argument-type]
+    assert len(prompts_seen) == len(records)
+    assert all(c.steps is None for r in records for c in r.completions)  # "" не разобрался
+
+
+def test_correlation_with_empty_group_and_control() -> None:
+    empty = np.array([], dtype=float)
+    assert correlate(empty, empty, bootstrap=10, seed=0, controls=empty)["n"] == 0

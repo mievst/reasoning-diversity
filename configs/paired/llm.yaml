@@ -1,0 +1,22 @@
+# Пары «до → после» по мерам, которым нужна модель (metrics/llm.yaml)
+defaults:
+  - dapo
+  - _self_
+
+metrics:
+  - pass@1
+  - pass@16_n16
+  - embedding_cosine@${annotate.num_samples}
+  - embedding_cosine@${annotate.num_samples}_qwen
+  - rpd_score@${annotate.num_samples}
+  - rpd_score@${annotate.num_samples}_qwen
+  - code_match@${annotate.num_samples}
+  - code_ast@${annotate.num_samples}
+  - code_ast@${annotate.num_samples}_correct
+  - code_signature@${annotate.num_samples}
+  - code_vendi@${annotate.num_samples}
+  - code_embedding@${annotate.num_samples}
+  - code_embedding@${annotate.num_samples}_qwen
+  - code_embedding@${annotate.num_samples}_codex
+  - mean_num_tokens
+  - truncated_frac

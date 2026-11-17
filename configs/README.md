@@ -9,9 +9,9 @@
 |---|---|---|---|
 | Скачать модели и данные заранее | `uv run rd-prefetch [--dry-run]` | `experiment/`, `steps.yaml`, `encoder/`, `benchmark/` | кэш HF (`HF_HOME`) |
 | Семплирование (GPU) | `uv run rd-sample` | `sample.yaml` | `samples.jsonl`, `greedy.jsonl`, `meta.json` |
-| Шаги для RPD (GPU) | `uv run rd-steps run_dir=...` | `steps.yaml` | `steps.jsonl` |
+| Разметка через LLM (GPU) | `uv run rd-steps run_dir=...` | `steps.yaml`, `annotator/` | `steps.jsonl`, `code.jsonl` |
 | Метрики | `uv run rd-evaluate run_dir=...` | `evaluate.yaml` | `per_problem.parquet`, `results.json` |
-| Анализ: корреляции (Б) и пары «до → после» (А) | `uv run rd-correlate root=...` | `correlate.yaml` | `<root>/analysis/` |
+| Анализ: корреляции и пары «до → после» | `uv run rd-correlate root=...` | `correlate.yaml` | `<root>/analysis/` |
 
 Метрики считаются только по сохранённым артефактам — новую метрику можно посчитать на
 старых сэмплах. Метрика, которой не хватает артефакта (`greedy`, `steps`, `logprobs`),
@@ -29,8 +29,8 @@
 | `grader/` | проверка ответов | `grading.MathVerifyGrader` |
 | `encoder/` | модель эмбеддингов (`encoder`, `rpd_encoder`) | `metrics.embedding.SentenceEncoder` |
 | `metrics/` | набор метрик: `id: {_target_: ...}` | `metrics.capability.*`, `metrics.diversity.*` |
-| `analysis/` | что с чем коррелировать (вопрос Б) | `analysis.CorrelationAnalysis` |
-| `paired/` | какие метрики сравнивать «до → после» внутри семьи (вопрос А) | `analysis.PairedComparison` |
+| `analysis/` | что с чем коррелировать | `analysis.CorrelationAnalysis` |
+| `paired/` | какие метрики сравнивать «до → после» внутри семьи | `analysis.PairedComparison` |
 | `experiment/` | готовый эксперимент (`# @package _global_`), обычно sweep по моделям | — |
 
 ## Примеры
@@ -62,6 +62,30 @@ uv run rd-correlate 'root=[experiments/<zoo>,experiments/<zoo_long>]' hydra.run.
 
 uv run rd-sample experiment=dapo_wave1 --cfg job      # показать итоговый конфиг, не запуская
 ```
+
+## Новый эксперимент на готовых сэмплах
+
+Папка с `samples.jsonl` — это датасет, он не меняется. Эксперимент — свой набор метрик и своя
+папка результатов, поэтому основной анализ он не перезаписывает. Пример — меры, которым нужна
+модель (RPD, код, эмбеддинги; каждая на эмбеддингах — двумя энкодерами):
+
+```bash
+uv run rd-steps run_dir=experiments/dapo_wave1      # GPU; steps.jsonl и code.jsonl рядом с сэмплами
+uv run rd-evaluate run_dir=experiments/dapo_wave1 out_dir=experiments/llm/dapo_wave1 metrics=llm
+uv run rd-correlate root=experiments/llm analysis=llm paired=llm
+```
+
+Урезанные варианты по умолчанию (2026-11-17, ради времени на одной A100), полные — отдельными
+конфигами:
+
+| Что | По умолчанию | Полный вариант |
+|---|---|---|
+| Волна 3 (ризонеры) | `dapo_wave3`: 5 моделей с парой «до → после», n = 16 | `uv run rd-waves dapo_wave3_full`: 9 моделей, n = 64 |
+| Сэмплов на задачу в `rd-steps` и `metrics=llm` | `annotate: lite` — 8 | `annotate=full` — 16, во всех трёх командах |
+
+Новая мера: `metrics/<имя>.yaml`, `analysis/<имя>.yaml` и `paired/<имя>.yaml`, те же три команды
+(`rd-steps` — только если мере нужна разметка LLM; новая разметка — `annotator/<имя>.yaml` и
+класс-наследник `steps.Annotator`).
 
 Новая модель, бенчмарк, промпт или метрика — новый yaml в своей группе (для метрики —
 ещё класс-наследник `ProblemMetric`). Итоговый конфиг каждого шага Hydra кладёт в папку

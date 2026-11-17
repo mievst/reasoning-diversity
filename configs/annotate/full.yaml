@@ -1,0 +1,3 @@
+# Как @16 в dapo: вдвое дольше разметка, чем lite. Выбрать: annotate=full в rd-steps,
+# rd-evaluate и rd-correlate.
+num_samples: 16

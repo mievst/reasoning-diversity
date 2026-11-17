@@ -7,7 +7,7 @@ name_or_path: google/gemma-4-E2B
 family: gemma4-e2b   # линия обучения: модели одной семьи сравниваем между собой
 stage: base
 dtype: bfloat16
-max_model_len: 8192
-max_new_tokens: 4096
+max_model_len: 9216
+max_new_tokens: 8192
 gpu_memory_utilization: 0.9
 engine_args: {limit_mm_per_prompt: {image: 0, audio: 0}}

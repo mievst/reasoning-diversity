@@ -1,7 +1,6 @@
 # @package _global_
-# Отладка шага 1 на GPU 4 GB (свободно ~3.2 GB — 1.5B в bf16 уже не влезает):
-# пара база → пост-трейн одной семьи. Цель — проверить пайплайн, не статистика:
-# на ноутбучной GPU ~300 ток/с, поэтому 30 задач и ответы до 2048 токенов (~1 ч на всё).
+# Отладка пайплайна на GPU 4 GB: пара база → пост-трейн одной семьи, 30 задач, ответы до
+# 2048 токенов. ~300 ток/с, ~1 ч на всё.
 #   uv run rd-sample experiment=dapo_debug
 #   uv run rd-evaluate run_dir=<sweep-папка> metrics=dapo ~metrics.embedding ~metrics.rpd
 #   uv run rd-correlate root=<sweep-папка>

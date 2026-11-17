@@ -1,18 +1,27 @@
-"""Сведение решения к ключевым логическим шагам через LLM — вход для RPD.
+"""Разметка сэмплов через LLM (rd-steps): общий проход и сведение решения к шагам для RPD.
 
-Повторяет протокол авторов Reasoning Path Divergence (04_generate_summary.py):
+``Annotator`` — одна разметка: промпт по сэмплу, разбор ответа, поле ``Completion`` и файл.
+Разметки одного запуска делят одну модель (``configs/steps.yaml``). Вторая разметка —
+перевод решения в код (``code_translation.py``).
+
+StepExtractor повторяет протокол авторов Reasoning Path Divergence (04_generate_summary.py):
 их промпт (rpd_prompt.py), модель Qwen3-14B через chat template, temperature 0.1,
-top_p 0.95, до 2048 токенов. Модель сначала пишет свободный анализ, затем JSON
+top_p 0.95 (лимит у авторов 2048 токенов, у нас больше — см. configs/annotator). Модель
+сначала пишет свободный анализ, затем JSON
 `{"logical_steps": [{"step_title", "step_description"}, ...]}` внутри `//boxed{...}`,
 поэтому structured outputs тут не используем — они бы убрали этап анализа.
 """
 
 import json
-from typing import Any
+import logging
+from abc import ABC, abstractmethod
+from typing import Any, ClassVar
 
 from reasoning_diversity.engine import SamplingConfig, VLLMEngine
-from reasoning_diversity.records import ProblemSamples
+from reasoning_diversity.records import ANNOTATIONS, Completion, ProblemSamples
 from reasoning_diversity.rpd_prompt import RPD_SUMMARY_PROMPT
+
+log = logging.getLogger(__name__)
 
 
 def extract_boxed_json(text: str) -> Any:
@@ -72,55 +81,96 @@ def parse_steps(text: str) -> list[str] | None:
     return steps or None
 
 
-class StepExtractor:
-    """Сводит каждый сэмпл к шагам через LLM (протокол авторов RPD)."""
+class Annotator(ABC):
+    """Разметка сэмплов через LLM: заполняет поле ``field`` у ``Completion``.
+
+    Args:
+        sampling: Параметры генерации.
+        enable_thinking: None — дефолт chat template (у Qwen3 рассуждения включены);
+            True/False — явно.
+        skip_truncated: Не размечать сэмплы, обрезанные по длине.
+        num_samples: Размечать только первые сколько-то сэмплов задачи; None — все.
+    """
+
+    field: ClassVar[str]
 
     def __init__(
         self,
-        engine: VLLMEngine,
         sampling: SamplingConfig,
         enable_thinking: bool | None = None,
         skip_truncated: bool = True,
+        num_samples: int | None = None,
     ) -> None:
-        """Задать модель и параметры извлечения.
-
-        Args:
-            engine: Движок с моделью-экстрактором (в статье Qwen3-14B).
-            sampling: Параметры генерации (у авторов T = 0.1, top_p = 0.95, 2048 токенов).
-            enable_thinking: None — дефолт chat template, как у авторов (у Qwen3 рассуждения
-                включены); True/False — явно.
-            skip_truncated: Не размечать сэмплы, обрезанные по длине.
-        """
-        self.engine = engine
+        """Задать параметры разметки."""
         self.sampling = sampling
         self.enable_thinking = enable_thinking
         self.skip_truncated = skip_truncated
+        self.num_samples = num_samples
 
-    def extract(self, records: list[ProblemSamples]) -> None:
-        """Заполнить ``completion.steps`` у всех сэмплов.
+    @property
+    def filename(self) -> str:
+        """Файл разметки рядом с samples.jsonl."""
+        return ANNOTATIONS[self.field]
+
+    @abstractmethod
+    def prompt(self, record: ProblemSamples, completion: Completion) -> str:
+        """Сообщение пользователя для одного сэмпла."""
+
+    @abstractmethod
+    def parse(self, text: str) -> Any:
+        """Значение поля из ответа модели; None — не разобралось."""
+
+    def finalize(self, items: list[tuple[ProblemSamples, Completion]], values: list) -> list:
+        """Обработать разобранные значения пачкой (по умолчанию — как есть)."""
+        del items
+        return values
+
+    def annotate(self, engine: VLLMEngine, records: list[ProblemSamples]) -> None:
+        """Разметить сэмплы на месте.
 
         Пропущенные сэмплы (обрезанные, слишком длинные для окна модели) и ответы, которые
-        не разобрались, остаются с ``steps = None`` и в RPD не входят.
+        не разобрались, остаются с None.
         """
-        tokenizer = self.engine.tokenizer
-        max_prompt_tokens = self.engine.max_model_len - self.sampling.max_new_tokens
+        tokenizer = engine.tokenizer
+        max_prompt_tokens = engine.max_model_len - self.sampling.max_new_tokens
 
-        targets, conversations = [], []
+        items, conversations = [], []
+        too_long = 0
         for record in records:
             for completion in record.completions:
+                setattr(completion, self.field, None)
+            for completion in record.completions[: self.num_samples]:
                 if self.skip_truncated and completion.finish_reason == "length":
                     continue
-                prompt = RPD_SUMMARY_PROMPT.format(
-                    question_text=record.problem.question, answer_cot=completion.text
-                )
+                prompt = self.prompt(record, completion)
                 if len(tokenizer.encode(prompt)) > max_prompt_tokens:
+                    too_long += 1
                     continue
-                targets.append(completion)
+                items.append((record, completion))
                 conversations.append([{"role": "user", "content": prompt}])
+        if too_long:
+            log.warning("%s: %d сэмплов не влезли в окно модели", self.field, too_long)
 
         template_kwargs = None
         if self.enable_thinking is not None:
             template_kwargs = {"enable_thinking": self.enable_thinking}
-        texts = self.engine.chat(conversations, self.sampling, template_kwargs)
-        for completion, text in zip(targets, texts, strict=True):
-            completion.steps = parse_steps(text.strip())
+        texts = engine.chat(conversations, self.sampling, template_kwargs)
+        values = self.finalize(items, [self.parse(text.strip()) for text in texts])
+        for (_, completion), value in zip(items, values, strict=True):
+            setattr(completion, self.field, value)
+
+
+class StepExtractor(Annotator):
+    """Сводит каждый сэмпл к 3–5 шагам (протокол авторов RPD) → ``completion.steps``."""
+
+    field = "steps"
+
+    def prompt(self, record: ProblemSamples, completion: Completion) -> str:
+        """Промпт авторов RPD."""
+        return RPD_SUMMARY_PROMPT.format(
+            question_text=record.problem.question, answer_cot=completion.text
+        )
+
+    def parse(self, text: str) -> list[str] | None:
+        """Описания шагов из ``//boxed{...}``."""
+        return parse_steps(text)

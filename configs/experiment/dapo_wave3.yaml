@@ -1,23 +1,32 @@
 # @package _global_
-# Волна 3 — ризонеры (9 моделей, до 16K токенов): ~2/3 всех токенов трёх волн. Отвечает на
-# вопрос «а у длинных рассуждений так же?». Их базы — в волнах 1 и 2 (mimo_7b_base,
-# qwen3.5_*_base, olmo3_7b_base, ministral3_*_base), пары «до → после» собираются при
-# совместном анализе волн.
-#   MiMo-7B: база → SFT → RL — полная линия ризонера (RL-Zero — в волне 1);
-#   Ministral 3: база → Reasoning; Qwen3.5: база → пост-трейн с thinking;
-#   OLMo-3: база → Think; R1-Distill-Qwen-1.5B → DeepScaleR — RL поверх дистилляции.
+# Волна 3: ризонеры, до 16K токенов. Урезана (2026-11-17): при n = 64 и 9 моделях это ~2–3
+# недели на A100, теперь ~2–3 суток. Оставлены ризонеры, у которых база есть в волнах 1–2,
+# — пары «до → после» собираются при совместном анализе волн:
+#   MiMo-7B: база → RL (SFT + RL; RL-Zero — в волне 1);
+#   Qwen3.5-9B: база → пост-трейн с thinking;
+#   OLMo-3: база → Think;
+#   R1-Distill-Qwen-1.5B → DeepScaleR — RL поверх дистилляции.
+# Убраны: mimo_7b_sft, ministral3_3b/8b_reasoning, qwen3.5_4b_think. Полный вариант (9 моделей,
+# n = 64) — dapo_wave3_full; его прогоны в своей папке, урезанные он не трогает.
+#
+# n = 16, а не 64: метрики @16 (pass@16, Potential@16, Div-Equ@16, энтропия@16) считаются как
+# у остальных волн. Не считаются: разбор по непересекающимся сэмплам (gain@16 по 32–64, @32) и
+# pass@64. Метрики «по всем сэмплам» (distinct_n, Vendi, сжатие, *_complete) зависят от числа
+# сэмплов: у этой волны их 16, у волн 1–2 — 64, при совместном анализе по моделям брать @16.
 defaults:
   - override /sampling: dapo
   - override /greedy: enabled
+
+sampling:
+  n: 16
 
 hydra:
   mode: MULTIRUN
   sweeper:
     params:
       model: >-
-        mimo_7b_sft,mimo_7b_rl,
-        ministral3_3b_reasoning,ministral3_8b_reasoning,
-        qwen3.5_4b_think,qwen3.5_9b_think,
+        mimo_7b_rl,
+        qwen3.5_9b_think,
         olmo3_7b_think,
         r1_distill_qwen_1.5b,deepscaler_1.5b
   sweep:

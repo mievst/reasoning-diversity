@@ -9,4 +9,8 @@ stage: rl-zero
 dtype: bfloat16
 max_model_len: 18432
 max_new_tokens: 16384
+chunk_size: 50   # ответы до 16K токенов: порция держит RAM в пределах ~8 GB, до ~26 GB в худшем случае
 gpu_memory_utilization: 0.9
+# config.json ссылается на свой код (auto_map, типа mimo нет в transformers): без этого vLLM
+# не разбирает конфиг. Веса грузит родная реализация vLLM (MiMoForCausalLM)
+engine_args: {trust_remote_code: true}

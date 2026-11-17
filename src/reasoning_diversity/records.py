@@ -5,9 +5,13 @@
 """
 
 import json
+import os
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
+
+# Разметка сэмплов от rd-steps: поле Completion → файл рядом с samples.jsonl
+ANNOTATIONS = {"steps": "steps.jsonl", "code": "code.jsonl"}
 
 
 @dataclass
@@ -34,6 +38,8 @@ class Completion:
     boxed: bool = False
     # Ключевые шаги решения (rd-steps, для RPD); хранятся отдельно в steps.jsonl
     steps: list[str] | None = None
+    # Перевод решения в Python (rd-steps): {"code", "output", "matches"}; в code.jsonl
+    code: dict | None = None
 
 
 @dataclass
@@ -51,36 +57,65 @@ class ProblemSamples:
         return sum(c.correct for c in self.completions)
 
 
-def write_jsonl(path: str | Path, records: Iterable[ProblemSamples]) -> None:
+def write_jsonl(path: str | Path, records: Iterable[ProblemSamples], append: bool = False) -> None:
     """Записать сэмплы в jsonl (без шагов и жадного ответа — они в отдельных файлах)."""
-    with Path(path).open("w", encoding="utf-8") as f:
+    with Path(path).open("a" if append else "w", encoding="utf-8") as f:
         for record in records:
             raw = asdict(record)
             raw.pop("greedy")
             for completion in raw["completions"]:
-                completion.pop("steps")
+                for name in ANNOTATIONS:
+                    completion.pop(name)
             f.write(json.dumps(raw, ensure_ascii=False) + "\n")
+
+
+def complete_problem_ids(path: str | Path) -> list[str]:
+    """Id задач, записанных в jsonl целиком; оборванный хвост (упали при записи) отрезается."""
+    ids, size = [], 0
+    with Path(path).open("rb") as f:
+        for line in f:
+            try:
+                if not line.endswith(b"\n"):
+                    break
+                ids.append(json.loads(line)["problem"]["id"])
+            except (ValueError, KeyError, TypeError):
+                break
+            size += len(line)
+    os.truncate(path, size)
+    return ids
+
+
+def write_annotations(path: str | Path, records: Iterable[ProblemSamples], field: str) -> None:
+    """Записать разметку сэмплов (``steps``, ``code``): строка на задачу, значение на сэмпл."""
+    with Path(path).open("w", encoding="utf-8") as f:
+        for record in records:
+            values = [getattr(c, field) for c in record.completions]
+            raw = {"problem_id": record.problem.id, field: values}
+            f.write(json.dumps(raw, ensure_ascii=False) + "\n")
+
+
+def attach_annotations(path: str | Path, records: list[ProblemSamples], field: str) -> None:
+    """Подгрузить разметку в сэмплы (порядок задач и сэмплов должен совпадать)."""
+    with Path(path).open(encoding="utf-8") as f:
+        rows = [json.loads(line) for line in f]
+    name = Path(path).name
+    if len(rows) != len(records):
+        raise ValueError(f"в {name} {len(rows)} задач, в samples.jsonl — {len(records)}")
+    for record, row in zip(records, rows, strict=True):
+        if row["problem_id"] != record.problem.id or len(row[field]) != len(record.completions):
+            raise ValueError(f"{name} не соответствует сэмплам задачи {record.problem.id}")
+        for completion, value in zip(record.completions, row[field], strict=True):
+            setattr(completion, field, value)
 
 
 def write_steps(path: str | Path, records: Iterable[ProblemSamples]) -> None:
-    """Записать шаги решений: строка на задачу, список шагов (или null) на каждый сэмпл."""
-    with Path(path).open("w", encoding="utf-8") as f:
-        for record in records:
-            raw = {"problem_id": record.problem.id, "steps": [c.steps for c in record.completions]}
-            f.write(json.dumps(raw, ensure_ascii=False) + "\n")
+    """Записать шаги решений в steps.jsonl."""
+    write_annotations(path, records, "steps")
 
 
 def attach_steps(path: str | Path, records: list[ProblemSamples]) -> None:
-    """Подгрузить шаги из steps.jsonl в сэмплы (порядок задач и сэмплов должен совпадать)."""
-    with Path(path).open(encoding="utf-8") as f:
-        rows = [json.loads(line) for line in f]
-    if len(rows) != len(records):
-        raise ValueError(f"в steps.jsonl {len(rows)} задач, в samples.jsonl — {len(records)}")
-    for record, row in zip(records, rows, strict=True):
-        if row["problem_id"] != record.problem.id or len(row["steps"]) != len(record.completions):
-            raise ValueError(f"steps.jsonl не соответствует сэмплам задачи {record.problem.id}")
-        for completion, steps in zip(record.completions, row["steps"], strict=True):
-            completion.steps = steps
+    """Подгрузить шаги из steps.jsonl."""
+    attach_annotations(path, records, "steps")
 
 
 def attach_greedy(path: str | Path, records: list[ProblemSamples]) -> None:

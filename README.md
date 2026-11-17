@@ -1,34 +1,7 @@
 # Разнообразие рассуждений LLM при обучении
 
-Ресерч-проект ШАД Яндекса.
-
-RL с проверяемой наградой (RLVR, GRPO) поднимает точность с первой попытки, но сужает набор
-решений, которые модель вообще пробует, поэтому pass@k при больших k растёт слабо
-(Yue et al., 2025). Проект упирается в два вопроса:
-
-1. **Измерение.** Что считать *разным* решением и чем это мерить, чтобы не поощрять просто
-   разные формулировки.
-2. **Поощрение.** Как учить модель находить несколько разных и *правильных* способов решения.
-
-Разнообразие вмешивается в обучение в трёх местах: отбор данных для SFT, цель RL, инференс.
-Карта литературы и конспекты лежат в [papers/](papers/README.md).
-
-## Варианты проекта (гипотезы на обсуждение с куратором)
-
-1. **Сравнение метрик.** При одинаковом RL выяснить, какая метрика разнообразия (отпечаток
-   маршрута, схемы мышления, RPD, эмбеддинги, LLM-судья) лучше предсказывает pass@k после RL.
-   Расчёт метрик на сэмплах готовых моделей не требует обучения; для проверки предсказания
-   нужны RL-прогоны на малой модели. Ближайшая работа — Lee et al., *Are We Measuring
-   Strategy or Phrasing?*
-2. **Свой способ поощрять разнообразие.** Своё слагаемое или отбор, сравнение с
-   Diversity-Aware PO, DiScO и SetPO по одному протоколу и на нескольких сидах.
-   Самый затратный вариант.
-3. **Перенос с математики на код.** Сохраняются ли выводы на кодовых бенчмарках.
-
-Свои идеи сверх трёх вариантов — в [papers/hypotheses.md](papers/hypotheses.md)
-(H1: переписывать ризонинг в код и мерить разнообразие кодовыми мерами; H2: награда за
-лаконичность и её влияние на разнообразие и pass@k при больших k; H3: штраф за длину
-относительно самого короткого решения того же подхода).
+Ресерч-проект ШАД Яндекса. Пайплайн: семплирование ответов моделей на бенчмарке, метрики
+разнообразия и pass@k по сэмплам, корреляции между ними и сравнение пар моделей «до → после».
 
 ## Структура
 
@@ -36,14 +9,13 @@ RL с проверяемой наградой (RLVR, GRPO) поднимает т
 reasoning-diversity/
 ├── .devcontainer/            # Dev Container (docker compose + GPU)
 ├── .github/workflows/ci.yml  # CI: ruff, ty, pytest
-├── Dockerfile.dev            # nvidia/cuda + uv, непривилегированный пользователь
+├── Dockerfile.dev            # nvidia/cuda + uv, работаем от root
 ├── Makefile                  # Частые команды
 ├── THIRD_PARTY_NOTICES.md    # Заимствованный код и лицензии (тексты — LICENSES/)
-├── docs/plans/               # Планы шагов исследования
+├── docs/vm-run.md            # Запуск волн на удалённой ВМ
 ├── pyproject.toml / uv.lock  # Зависимости (uv)
-├── papers/                   # Карта литературы и конспекты статей
 ├── src/reasoning_diversity/
-│   ├── cli/                  # rd-sample, rd-steps, rd-evaluate, rd-correlate (Hydra), rd-prefetch
+│   ├── cli/                  # rd-sample, rd-steps, rd-evaluate, rd-correlate (Hydra), rd-prefetch, rd-waves
 │   ├── benchmarks.py         # HFBenchmark
 │   ├── prompts.py            # PromptTemplate
 │   ├── engine.py             # VLLMEngine, SamplingConfig
@@ -55,8 +27,8 @@ reasoning-diversity/
 │   ├── evaluation.py         # Evaluator → per_problem.parquet + results.json
 │   └── analysis.py           # CorrelationAnalysis, PairedComparison
 ├── configs/                  # Hydra: компоненты с _target_ + эксперименты (см. README там)
-├── experiments/              # Результаты прогонов: конфиг + метрики + выводы
-├── notebooks/                # Исследовательские ноутбуки (выходы чистит nbstripout)
+├── experiments/              # Результаты прогонов: конфиг и метрики
+├── notebooks/                # Ноутбуки (выходы чистит nbstripout)
 └── tests/
 ```
 
@@ -81,8 +53,7 @@ Cursor с расширением Dev Containers.
 | `~/.cache/uv` | кэш uv | named volume `uv-cache` |
 | `~/.cache/huggingface` | модели и датасеты HF | named volume `hf-cache` |
 
-venv вынесен из папки проекта, чтобы не конфликтовать с `.venv` на Windows-хосте и не
-упираться в медленный bind-mount. Секреты (`HF_TOKEN`, `WANDB_API_KEY`) кладутся в `.env`
+Секреты (`HF_TOKEN`, `WANDB_API_KEY`) кладутся в `.env`
 (шаблон — `.env.example`), compose подхватит их автоматически.
 
 ### Локально (без контейнера)
@@ -94,8 +65,7 @@ uv run pytest
 
 ## Зависимости
 
-Python закреплён в `.python-version` (3.12 — самая безопасная версия для torch / vLLM /
-flash-attn). `uv.lock` коммитится всегда.
+Python закреплён в `.python-version` (3.12). `uv.lock` хранится в репозитории.
 
 ```bash
 uv add <пакет>            # основная зависимость
@@ -104,15 +74,14 @@ uv lock --upgrade         # обновить lock
 ```
 
 Группа `gpu` (vLLM + sentence-transformers) ставится только в контейнере: vLLM есть
-лишь под Linux. Без неё работают тесты и все метрики, кроме эмбеддинговых. Стек для RL
-(verl / TRL) пока не добавлен — выберем после встречи с куратором под доступное железо.
+лишь под Linux. Без неё работают тесты и все метрики, кроме эмбеддинговых. Обучение RL в
+проекте не реализовано.
 
 ## Пайплайн: сэмплы → (шаги) → метрики → корреляции
 
 Компоненты — классы, которые Hydra собирает из конфигов (`_target_`), эксперимент — yaml.
 Шаги связаны только файлами в папке прогона, поэтому метрики пересчитываются на готовых
-сэмплах без повторной генерации — это и нужно для сравнения метрик (вариант проекта 1).
-Подробно — [configs/README.md](configs/README.md).
+сэмплах без повторной генерации. Подробно — [configs/README.md](configs/README.md).
 
 ```bash
 # 0. Объём трафика (~485 GB с HF Hub); без --dry-run — скачать всё заранее. Если диска
@@ -120,16 +89,17 @@ uv lock --upgrade         # обновить lock
 uv run rd-prefetch --dry-run
 # 1. GPU: n сэмплов + жадный проход на модель, sweep по моделям из эксперимента
 uv run rd-sample experiment=dapo_debug
-# 2. GPU, только для RPD: LLM сводит каждый сэмпл к 3–5 шагам (в статье Qwen3-14B)
+# 2. GPU, только для мер из metrics=llm: Qwen3-14B сводит каждый сэмпл к 3–5 шагам (RPD)
+#    и переписывает в Python тем же методом (кодовые меры) → steps.jsonl, code.jsonl
 uv run rd-steps run_dir=experiments/<прогон>
 # 3. Метрики по всем прогонам sweep-а → per_problem.parquet + results.json
 uv run rd-evaluate run_dir=experiments/<sweep> metrics=dapo
-# 4. Анализ: корреляции разнообразия с pass@k / Potential@k (вопрос Б) и
-#    изменения метрик «до → после» внутри линий обучения (вопрос А)
+# 4. Анализ: корреляции разнообразия с pass@k / Potential@k и
+#    изменения метрик «до → после» внутри линий обучения
 uv run rd-correlate root=experiments/<sweep>
 ```
 
-Текущий шаг исследования — [docs/plans/01-diversity-vs-potential.md](docs/plans/01-diversity-vs-potential.md).
+Все модели волны подряд: `uv run rd-waves`, запуск на удалённой ВМ: [docs/vm-run.md](docs/vm-run.md).
 
 Метрики считаются внутри задачи по её сэмплам (все или только верные, первые m) и
 усредняются по задачам:
@@ -143,13 +113,13 @@ uv run rd-correlate root=experiments/<sweep>
 | `distinct_n` | доля уникальных n-грамм в наборе ответов | `metrics/ngram.py` |
 | `pairwise_ngram_n` | среднее 1 − Jaccard по парам ответов | `metrics/ngram.py` |
 | `embedding_cosine` | среднее косинусное расстояние эмбеддингов целых трасс по парам (EmbeddingGemma 2, окно 8K) | `metrics/embedding.py` |
+| `tfidf_n`, `vendi_*`, `compression` | TF-IDF (разреженные векторы), Vendi Score (эффективное число разных ответов), сжатие набора ответов архиватором | `metrics/lexical.py` |
+| `unique_answers`, `answer_entropy` | число разных финальных ответов и энтропия их распределения | `metrics/lexical.py` |
+| `code_ast`, `code_vendi`, `code_signature`, `code_embedding` | меры по переводам решений в Python (`rd-steps`): расстояние правки AST (как в DRY-SFT), Vendi по эмбеддингам CodeX-SFT (как в DivAlgo), вызовы функций и управляющие конструкции, эмбеддинги кода; по умолчанию только переводы, которые исполнились и дали ответ трассы (`code_match`) | `metrics/program.py`, `code_translation.py` |
 | `rpd_score`, `rpd_mean` | Reasoning Path Divergence: эмбеддинги отдельных шагов, для каждого шага короткого решения — ближайший шаг длинного; `rpd_score` — оценка задачи из статьи (max по решениям), `rpd_mean` — среднее по парам | `metrics/rpd.py` |
 
-n-граммы и эмбеддинги целых трасс — базовые линии: они меряют в основном формулировки,
-а не подходы (Lee et al.). RPD пытается сравнивать именно подходы, но зависит от
-качества LLM-экстрактора шагов. RPD повторяет код авторов (промпт скопирован дословно,
-расхождения со статьёй — опциями), подробности — в
-[конспекте](papers/reasoning-path-divergence.md).
+RPD повторяет код авторов: промпт скопирован дословно, расхождения со статьёй вынесены в
+опции (`metrics/rpd.py`, `steps.py`).
 
 ## Чужой код и лицензии
 
