@@ -6,6 +6,8 @@ x:
   - div_equ_tex@16_correct
   - entropy@16
   - entropy@16_correct
+  - entropy_char@16
+  - entropy_char_complete
   - div_equ@32
   - entropy@32
   - div_equ_complete

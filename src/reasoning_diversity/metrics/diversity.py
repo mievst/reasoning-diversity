@@ -33,17 +33,34 @@ class TokenEntropy(ProblemMetric):
     На уровне сэмпла совпадает со слагаемым J_div из Diversity-Aware PO (Eq. 8–9,
     с ``subset="correct"`` — их вариант только по верным сэмплам). Для задачи —
     среднее по сэмплам.
+
+    Args:
+        per_char: Нормировать на символ, а не на токен (имя ``entropy_char``): сумма −log p
+            по ответу / длина текста. Энтропия на токен зависит от токенизатора, поэтому
+            между семействами моделей сравнима только на символ.
     """
 
     requires: ClassVar[frozenset[str]] = frozenset({"logprobs"})
 
+    def __init__(self, per_char: bool = False, **kwargs) -> None:
+        """Задать нормировку."""
+        self.per_char = per_char
+        super().__init__(**kwargs)
+
     def base_name(self) -> str:
-        """``entropy``."""
-        return "entropy"
+        """``entropy`` или ``entropy_char``."""
+        return "entropy_char" if self.per_char else "entropy"
 
     def compute(self, record: ProblemSamples, completions: list[Completion]) -> float:  # noqa: ARG002
-        """Среднее ``mean_nll`` по сэмплам; nan, если логпробов нет."""
-        values = [c.mean_nll for c in completions if c.mean_nll is not None]
+        """Среднее по сэмплам ``mean_nll`` (или нат на символ); nan, если логпробов нет."""
+        if self.per_char:
+            values = [
+                c.mean_nll * c.num_tokens / len(c.text)
+                for c in completions
+                if c.mean_nll is not None and c.text
+            ]
+        else:
+            values = [c.mean_nll for c in completions if c.mean_nll is not None]
         return float(np.mean(values)) if values else float("nan")
 
 

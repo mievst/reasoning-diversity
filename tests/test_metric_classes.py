@@ -54,6 +54,14 @@ def test_entropy_subset_and_num_samples() -> None:
     assert np.isnan(TokenEntropy()(_record(_c(nll=None))))
 
 
+def test_entropy_per_char() -> None:
+    # 5 токенов × 0.4 нат = 2 нат на 10 и 4 символа → 0.2 и 0.5
+    record = _record(_c("a" * 10, nll=0.4), _c("b" * 4, nll=0.4), _c("", nll=0.4))
+    metric = TokenEntropy(per_char=True, num_samples=16)
+    assert metric.name == "entropy_char@16"
+    assert metric(record) == pytest.approx(0.35)
+
+
 def test_div_equ_latex_delimiters() -> None:
     text = r"Since \(x+1=2\), \[x=1\] and $y=2$ \boxed{1}"
     assert extract_equations(text) == ["y=2"]

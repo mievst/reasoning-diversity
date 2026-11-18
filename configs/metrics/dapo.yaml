@@ -40,6 +40,15 @@ div_equ_tex_16_correct:
   latex_delimiters: true
   num_samples: 16
   subset: correct
+# На символ, а не на токен: сравнима между токенизаторами (Qwen / OLMo / MiMo)
+entropy_char_16:
+  _target_: reasoning_diversity.metrics.diversity.TokenEntropy
+  per_char: true
+  num_samples: 16
+entropy_char_complete:
+  _target_: reasoning_diversity.metrics.diversity.TokenEntropy
+  per_char: true
+  subset: complete
 entropy_16_correct:
   _target_: reasoning_diversity.metrics.diversity.TokenEntropy
   num_samples: 16

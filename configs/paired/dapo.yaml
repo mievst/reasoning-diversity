@@ -17,6 +17,7 @@ metrics:
   - entropy@16
   - entropy_complete
   - entropy@16_correct
+  - entropy_char@16
   - distinct_2
   - pairwise_ngram_2
   - tfidf_1
