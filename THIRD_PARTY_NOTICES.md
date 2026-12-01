@@ -57,3 +57,42 @@ SOFTWARE.
   Агрегация Div-Equ по задаче (|уникальные| / |все|) — по формуле из статьи.
 
 При публикации: цитировать статью и указать репозиторий авторов.
+
+## Approach-level diversity (LLM_reasoning_diversity)
+
+- Источник: https://github.com/helmsman12/LLM_reasoning_diversity (MIT License)
+- Статья: Lee et al., «Are We Measuring Strategy or Phrasing? The Gap Between Surface- and
+  Approach-Level Diversity in LLM Math Reasoning», EMNLP 2026
+- Что взято:
+  - данные `data/eval.jsonl` (задачи и планы подходов) — скачиваются при запуске с
+    закреплённого коммита (`configs/benchmark/approaches.yaml`), в репозиторий не копируются;
+  - `src/reasoning_diversity/benchmarks.py` (`format_hint`) — указание решать по плану,
+    сокращённый пересказ системного промпта решателя из `filtering/check_feasible_plans.py`;
+  - `src/reasoning_diversity/approaches.py` — протокол concordance (разд. 4.2 статьи),
+    реализован заново по тексту статьи.
+
+При публикации: цитировать статью и указать репозиторий авторов.
+
+```
+MIT License
+
+Copyright (c) 2026 ApproachDiversity
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```

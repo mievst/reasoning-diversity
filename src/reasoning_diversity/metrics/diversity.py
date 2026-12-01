@@ -257,8 +257,7 @@ class CodeMetric(ProblemMetric):
     """Мера по переводам решений в Python (нужен code.jsonl от rd-steps).
 
     Args:
-        matched_only: Брать только переводы, которые исполнились и дали ответ трассы:
-            остальные могли потерять или подменить решение.
+        matched_only: Требовать совпадения ответа, а у переводов с ревью — и принятого ревью.
         **kwargs: Общие параметры метрики.
     """
 
@@ -275,11 +274,15 @@ class CodeMetric(ProblemMetric):
         return super().default_name() + ("" if self.matched_only else "_any")
 
     def select(self, record: ProblemSamples) -> list[Completion]:
-        """Сэмплы с переводом (и, если ``matched_only``, с совпавшим ответом)."""
+        """Отобрать переводы по ответу и вердикту ревью, если они обязательны."""
         return [
             c
             for c in super().select(record)
-            if c.code is not None and (c.code["matches"] or not self.matched_only)
+            if c.code is not None
+            and (
+                not self.matched_only
+                or (c.code["matches"] and c.code.get("review_status", "complete") == "complete")
+            )
         ]
 
     @staticmethod
@@ -301,15 +304,20 @@ class CodeAst(CodeMetric):
 
 
 class CodeSignature(CodeMetric):
-    """Попарный 1 − Jaccard сигнатур программ (вызовы функций и управляющие конструкции)."""
+    """Попарный 1 − Jaccard базовых или расширенных сигнатур программ."""
+
+    def __init__(self, structured: bool = False, **kwargs) -> None:
+        """Включить операторы, их вложенность и нормализацию вызовов."""
+        self.structured = structured
+        super().__init__(**kwargs)
 
     def base_name(self) -> str:
-        """``code_signature``."""
-        return "code_signature"
+        """Имя варианта сигнатуры."""
+        return "code_signature_structured" if self.structured else "code_signature"
 
     def compute(self, record: ProblemSamples, completions: list[Completion]) -> float:  # noqa: ARG002
         """Разнообразие сигнатур."""
-        return signature_diversity(self.codes(completions))
+        return signature_diversity(self.codes(completions), structured=self.structured)
 
 
 class CodeEmbedding(CodeMetric):

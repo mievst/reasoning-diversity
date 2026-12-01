@@ -12,6 +12,7 @@
 | Разметка через LLM (GPU) | `uv run rd-steps run_dir=...` | `steps.yaml`, `annotator/` | `steps.jsonl`, `code.jsonl` |
 | Метрики | `uv run rd-evaluate run_dir=...` | `evaluate.yaml` | `per_problem.parquet`, `results.json` |
 | Анализ: корреляции и пары «до → после» | `uv run rd-correlate root=...` | `correlate.yaml` | `<root>/analysis/` |
+| Concordance мер на наборах с известным числом подходов | `uv run rd-approaches run_dir=...` | `approaches.yaml` | `concordance.csv`, `concordance_per_problem.parquet`, `concordance.json` |
 
 Метрики считаются только по сохранённым артефактам — новую метрику можно посчитать на
 старых сэмплах. Метрика, которой не хватает артефакта (`greedy`, `steps`, `logprobs`),
@@ -22,7 +23,7 @@
 
 | Группа | Что | Класс |
 |---|---|---|
-| `benchmark/` | бенчмарк с HF Hub | `benchmarks.HFBenchmark` |
+| `benchmark/` | бенчмарк с HF Hub; `approaches` — задачи × планы подходов (Lee et al.) | `benchmarks.HFBenchmark`, `benchmarks.ApproachBenchmark` |
 | `model/` | карточка модели: путь, окно, лимит ответа, линия обучения (`family`, `stage`) и свой промпт | — (данные) |
 | `prompt/` | шаблон промпта (подключается из карточки модели в `model.prompt`) | `prompts.PromptTemplate` |
 | `sampling/`, `greedy/` | параметры прохода генерации | `engine.SamplingConfig` |

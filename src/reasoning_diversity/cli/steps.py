@@ -19,6 +19,8 @@ from hydra.utils import instantiate
 from omegaconf import DictConfig
 
 from reasoning_diversity.cli import CONFIG_DIR
+from reasoning_diversity.cli.evaluate import load_run
+from reasoning_diversity.paraphrases import generate, reannotate_code, select_pairs
 from reasoning_diversity.records import read_jsonl, write_annotations
 from reasoning_diversity.weights import model_weights
 
@@ -32,6 +34,46 @@ def main(cfg: DictConfig) -> None:
     if not runs:
         raise FileNotFoundError(f"в {cfg.run_dir} нет samples.jsonl")
     annotators = [instantiate(a) for a in cfg.annotators.values() if a is not None]
+    if cfg.paraphrase.enabled:
+        source = cfg.code_protocol.source_paraphrases
+        if source is not None:
+            destinations = {
+                run / source: run / cfg.code_protocol.paraphrases_file
+                for run in runs
+                if not (run / cfg.code_protocol.paraphrases_file).exists()
+            }
+            for path in destinations:
+                if not path.is_file():
+                    raise FileNotFoundError(f"нет исходных пар для повторной разметки: {path}")
+            code = [annotator for annotator in annotators if annotator.field == "code"]
+            if not code:
+                raise ValueError("для повторной разметки нужен annotators.code")
+            if destinations:
+                with model_weights(cfg.model.name_or_path, **cfg.weights) as weights:
+                    engine = instantiate(cfg.engine, model=weights)
+                    for path, destination in destinations.items():
+                        records = read_jsonl(path.parent / "samples.jsonl")
+                        reannotate_code(path, destination, records, engine, code[0])
+                        log.info("%s: повторный перевод в код сохранён", destination)
+            return
+        todo_pairs = {}
+        for run_dir in runs:
+            destination = run_dir / cfg.code_protocol.paraphrases_file
+            if destination.exists():
+                continue
+            pairs = select_pairs(load_run(run_dir), annotators, cfg.paraphrase.pairs, cfg.seed)
+            if not pairs:
+                log.warning("%s: нет пар из разных планов с готовой разметкой", run_dir)
+                continue
+            todo_pairs[destination] = pairs
+        if todo_pairs:
+            with model_weights(cfg.model.name_or_path, **cfg.weights) as weights:
+                engine = instantiate(cfg.engine, model=weights)
+                sampling = instantiate(cfg.paraphrase.sampling)
+                for destination, pairs in todo_pairs.items():
+                    generate(destination, engine, sampling, annotators, pairs)
+                    log.info("%s: сохранено пар для теста на парафраз: %d", destination, len(pairs))
+        return
     todo = {
         run_dir: [a for a in annotators if not (run_dir / a.filename).exists()] for run_dir in runs
     }
@@ -46,7 +88,10 @@ def main(cfg: DictConfig) -> None:
             records = read_jsonl(run_dir / "samples.jsonl")
             for annotator in run_annotators:
                 annotator.annotate(engine, records)
-                write_annotations(run_dir / annotator.filename, records, annotator.field)
+                path = run_dir / annotator.filename
+                temporary = path.with_suffix(".tmp")
+                write_annotations(temporary, records, annotator.field)
+                temporary.replace(path)
                 completions = [c for r in records for c in r.completions]
                 done = [getattr(c, annotator.field) for c in completions]
                 log.info(

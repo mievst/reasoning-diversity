@@ -1,0 +1,20 @@
+{
+  "git_commit": "6d0278752dc19fb893756a5aecb27ee246d9f971-dirty",
+  "model": "qwen3.5_9b",
+  "model_path": "Qwen/Qwen3.5-9B",
+  "family": "qwen3.5-9b",
+  "stage": "post-trained",
+  "benchmark": "approaches_plan",
+  "num_problems": 757,
+  "sampling": {
+    "_target_": "reasoning_diversity.engine.SamplingConfig",
+    "n": 8,
+    "temperature": 0.9,
+    "top_p": 1.0,
+    "top_k": -1,
+    "max_new_tokens": 8192,
+    "logprobs": 0
+  },
+  "greedy": null,
+  "logprobs_mode": "processed_logprobs"
+}

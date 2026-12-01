@@ -29,7 +29,8 @@ from reasoning_diversity.records import (
 from reasoning_diversity.steps import StepExtractor
 
 MODELS = sorted(p.stem for p in (Path(CONFIG_DIR) / "model").glob("*.yaml"))
-EXPERIMENTS = sorted(p.stem for p in (Path(CONFIG_DIR) / "experiment").glob("*.yaml"))
+# Эксперименты DAPO: жадный проход и n >= 16 (approaches проверяется в test_approaches.py)
+EXPERIMENTS = sorted(p.stem for p in (Path(CONFIG_DIR) / "experiment").glob("dapo_*.yaml"))
 
 
 def _completion(text: str, correct: bool, nll: float = 0.5) -> Completion:

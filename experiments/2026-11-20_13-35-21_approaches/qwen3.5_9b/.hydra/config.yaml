@@ -1,0 +1,59 @@
+benchmark:
+  _target_: reasoning_diversity.benchmarks.ApproachBenchmark
+  name: approaches_${.hint}
+  path: https://raw.githubusercontent.com/helmsman12/LLM_reasoning_diversity/9057288fb5c4c894a6c46a0c85de1cdc2656a5e9/data/eval.jsonl
+  mode: approach
+  hint: plan
+  all_unique: true
+  limit: null
+model:
+  prompt:
+    _target_: reasoning_diversity.prompts.PromptTemplate
+    template: '{question}
+
+      Please reason step by step, and put your final answer within \boxed{{}}.'
+    system: null
+    use_chat_template: true
+    chat_template_kwargs: ${oc.select:model.chat_template_kwargs,null}
+  name: qwen3.5_9b
+  name_or_path: Qwen/Qwen3.5-9B
+  family: qwen3.5-9b
+  stage: post-trained
+  dtype: bfloat16
+  max_model_len: 9216
+  max_new_tokens: 8192
+  gpu_memory_utilization: 0.9
+  chat_template_kwargs:
+    enable_thinking: false
+  engine_args:
+    limit_mm_per_prompt:
+      image: 0
+      video: 0
+sampling:
+  _target_: reasoning_diversity.engine.SamplingConfig
+  'n': 8
+  temperature: 0.9
+  top_p: 1.0
+  top_k: -1
+  max_new_tokens: ${model.max_new_tokens}
+  logprobs: 0
+grader:
+  _target_: reasoning_diversity.grading.MathVerifyGrader
+  timeout: 5
+  strict: true
+name: ${benchmark.name}_${model.name}
+seed: 0
+skip_done: true
+chunk_size: ${oc.select:model.chunk_size,100}
+engine:
+  _target_: reasoning_diversity.engine.VLLMEngine
+  model: ${model.name_or_path}
+  dtype: ${model.dtype}
+  max_model_len: ${model.max_model_len}
+  gpu_memory_utilization: ${model.gpu_memory_utilization}
+  seed: ${seed}
+  logprobs_mode: processed_logprobs
+  extra_args: ${oc.select:model.engine_args,null}
+weights:
+  download: true
+  cleanup: false

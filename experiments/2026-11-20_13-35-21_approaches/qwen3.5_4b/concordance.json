@@ -1,0 +1,23 @@
+{
+  "problems": 197,
+  "approach_units": 757,
+  "mean_solutions_per_approach": 4.388375165125495,
+  "problems_per_tier": {
+    "1": 150,
+    "2": 133,
+    "3": 109
+  },
+  "metrics": [
+    "div_equ",
+    "div_equ_tex",
+    "entropy",
+    "entropy_char",
+    "rpd_score",
+    "rpd_mean",
+    "code_ast",
+    "code_signature",
+    "code_embedding",
+    "pairwise_ngram_2",
+    "embedding_cosine"
+  ]
+}

@@ -1,0 +1,5 @@
+# Быстрый пересчёт обеих сигнатур на готовых программах, без энкодеров.
+code_signature: {_target_: reasoning_diversity.metrics.diversity.CodeSignature}
+code_signature_structured:
+  _target_: reasoning_diversity.metrics.diversity.CodeSignature
+  structured: true

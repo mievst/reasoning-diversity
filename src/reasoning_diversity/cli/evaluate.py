@@ -28,12 +28,29 @@ from reasoning_diversity.evaluation import Evaluator
 from reasoning_diversity.grading import MathVerifyGrader
 from reasoning_diversity.records import (
     ANNOTATIONS,
+    ProblemSamples,
     attach_annotations,
     attach_greedy,
     read_jsonl,
 )
 
 log = logging.getLogger(__name__)
+
+
+def load_run(run_dir: Path, grader: MathVerifyGrader | None = None) -> list[ProblemSamples]:
+    """Сэмплы прогона со всеми артефактами (жадные ответы, разметка rd-steps).
+
+    Если задан ``grader``, ответы перепроверяются им (в памяти, файлы не меняются).
+    """
+    records = read_jsonl(run_dir / "samples.jsonl")
+    if (run_dir / "greedy.jsonl").exists():
+        attach_greedy(run_dir / "greedy.jsonl", records)
+    for field, filename in ANNOTATIONS.items():
+        if (run_dir / filename).exists():
+            attach_annotations(run_dir / filename, records, field)
+    if grader is not None:
+        grader.grade_all(records)
+    return records
 
 
 def evaluate_run(
@@ -52,15 +69,7 @@ def evaluate_run(
     out_dir.mkdir(parents=True, exist_ok=True)
     if out_dir != run_dir and (run_dir / "meta.json").exists():
         shutil.copy(run_dir / "meta.json", out_dir / "meta.json")
-    records = read_jsonl(run_dir / "samples.jsonl")
-    if (run_dir / "greedy.jsonl").exists():
-        attach_greedy(run_dir / "greedy.jsonl", records)
-    for field, filename in ANNOTATIONS.items():
-        if (run_dir / filename).exists():
-            attach_annotations(run_dir / filename, records, field)
-    if grader is not None:
-        grader.grade_all(records)
-
+    records = load_run(run_dir, grader)
     table, summary = evaluator.evaluate(records)
     table.to_parquet(out_dir / "per_problem.parquet", index=False)
     (out_dir / "results.json").write_text(

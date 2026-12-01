@@ -222,7 +222,7 @@ def main(cfg: DictConfig) -> None:
     # weights.cleanup=true — удалить модель из кэша после прогона (мало диска)
     with model_weights(cfg.model.name_or_path, **cfg.weights) as weights:
         engine = instantiate(cfg.engine, model=weights)
-        prompts = prompt.build_all([p.question for p in problems], engine.tokenizer)
+        prompts = prompt.build_all([p.prompt_text for p in problems], engine.tokenizer)
         log.info(
             "Модель %s, задач: %d, пример промпта:\n%s", cfg.model.name, len(problems), prompts[0]
         )

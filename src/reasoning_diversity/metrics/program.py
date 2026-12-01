@@ -13,7 +13,8 @@
 """
 
 import ast
-from collections.abc import Sequence
+from collections.abc import Callable, Iterable, Sequence
+from functools import lru_cache
 from itertools import combinations
 
 import numpy as np
@@ -78,10 +79,16 @@ def signature(code: str) -> set[str] | None:
         tree = ast.parse(code)
     except (SyntaxError, ValueError, RecursionError):
         return None
+    return _signature_features(ast.walk(tree), _call_name)
+
+
+def _signature_features(
+    nodes: Iterable[ast.AST], call_name: Callable[[ast.Call], str | None]
+) -> set[str]:
     features = set()
-    for node in ast.walk(tree):
+    for node in nodes:
         if isinstance(node, ast.Call):
-            name = _call_name(node)
+            name = call_name(node)
             if name and name != "print":
                 features.add(f"call:{name}")
         elif isinstance(node, (ast.For, ast.AsyncFor)):
@@ -100,9 +107,96 @@ def signature(code: str) -> set[str] | None:
     return features
 
 
-def signature_diversity(codes: Sequence[str]) -> float:
+def _referenced_nodes(tree: ast.Module) -> list[ast.AST]:
+    """Узлы модуля и верхнеуровневых функций, на которые из них есть ссылки."""
+    functions = {
+        node.name: node
+        for node in tree.body
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+    }
+    pending = [
+        node for node in tree.body if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+    ]
+    nodes = []
+    while pending:
+        for node in ast.walk(pending.pop()):
+            nodes.append(node)
+            if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load):
+                function = functions.pop(node.id, None)
+                if function is not None:
+                    pending.append(function)
+    return nodes
+
+
+_OPERATORS = (ast.BinOp, ast.UnaryOp, ast.AugAssign, ast.BoolOp)
+_RATIONAL_CONSTRUCTORS = {"fractions.Fraction", "sympy.Rational"}
+
+
+def structured_signature(code: str) -> set[str] | None:
+    """Сигнатура с операторами, их вложенностью и нормализацией вызовов.
+
+    Свободные имена локальных функций не добавляют признаки. Невостребованные
+    верхнеуровневые функции пропускаются по статическим ссылкам из модуля.
+    """
+    try:
+        tree = ast.parse(code)
+    except (SyntaxError, ValueError, RecursionError):
+        return None
+    nodes = _referenced_nodes(tree)
+    local_functions = {
+        node.name for node in nodes if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+    }
+    imports = {}
+    for node in nodes:
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                imports[alias.asname or alias.name.split(".")[0]] = (
+                    alias.name if alias.asname else alias.name.split(".")[0]
+                )
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            for alias in node.names:
+                imports[alias.asname or alias.name] = f"{node.module}.{alias.name}"
+
+    def normalized_call(node: ast.Call) -> str | None:
+        func = node.func
+        name = _call_name(node)
+        if isinstance(func, ast.Name):
+            if func.id in local_functions:
+                return None
+            path = imports.get(func.id, func.id)
+        elif isinstance(func, ast.Attribute) and isinstance(func.value, ast.Name):
+            path = f"{imports.get(func.value.id, func.value.id)}.{func.attr}"
+        else:
+            return name
+        if path in _RATIONAL_CONSTRUCTORS:
+            return "rational"
+        return path.rsplit(".", 1)[-1]
+
+    features = _signature_features(nodes, normalized_call)
+    for node in nodes:
+        if isinstance(node, _OPERATORS):
+            operator = type(node.op).__name__
+            features.add(f"op:{operator}")
+            for child in ast.iter_child_nodes(node):
+                if isinstance(child, _OPERATORS):
+                    features.add(f"op-pair:{operator}:{type(child.op).__name__}")
+        elif isinstance(node, ast.Compare):
+            features.update(f"cmp:{type(op).__name__}" for op in node.ops)
+        elif isinstance(node, (ast.If, ast.IfExp, ast.Subscript)):
+            features.add(type(node).__name__)
+    return features
+
+
+@lru_cache(maxsize=4096)
+def _cached_signature(code: str, structured: bool) -> frozenset[str] | None:
+    extract = structured_signature if structured else signature
+    features = extract(code)
+    return None if features is None else frozenset(features)
+
+
+def signature_diversity(codes: Sequence[str], *, structured: bool = False) -> float:
     """Среднее по парам 1 − Jaccard сигнатур программ; nan, если разобранных меньше двух."""
-    sets = [s for s in (signature(code) for code in codes) if s is not None]
+    sets = [s for s in (_cached_signature(code, structured) for code in codes) if s is not None]
     if len(sets) < 2:
         return float("nan")
     distances = []

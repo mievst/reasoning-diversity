@@ -1,0 +1,27 @@
+# Concordance мер разнообразия на наборах решений с известным числом подходов
+# (протокол Lee et al., EMNLP 2026, разд. 4.2; код — approaches.py).
+# run_dir — папка прогона или sweep-папка с сэмплами benchmark=approaches.
+defaults:
+  - metrics: approaches
+  - grader: math_verify
+  - code_protocol: baseline
+  - _self_
+
+run_dir: ???
+out_dir: ${run_dir}
+paraphrase: false
+
+concordance:
+  _target_: reasoning_diversity.approaches.Concordance
+  k: 4              # размер набора, как в основном тексте статьи
+  tiers: [1, 2, 3]  # n подходов против n + 1
+  repeats: 50       # пар наборов на задачу и уровень
+  bootstrap: 2000
+  seed: 0
+
+hydra:
+  run:
+    dir: ${out_dir}
+  output_subdir: .hydra_approaches
+  job:
+    chdir: false

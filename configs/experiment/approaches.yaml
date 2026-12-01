@@ -1,0 +1,17 @@
+# @package _global_
+# Решения по планам подходов (Lee et al., EMNLP 2026) для проверки мер разнообразия:
+#   uv run rd-sample experiment=approaches
+#   uv run rd-steps run_dir=experiments/<sweep> annotate=all
+#   uv run rd-approaches run_dir=experiments/<sweep>
+# Модели — с пост-трейном: базовые плану следуют плохо, и метки подходов были бы неверны.
+defaults:
+  - override /benchmark: approaches
+  - override /sampling: approaches
+
+hydra:
+  mode: MULTIRUN
+  sweeper:
+    params:
+      model: qwen3.5_4b,qwen3.5_9b
+  sweep:
+    dir: experiments/${now:%Y-%m-%d_%H-%M-%S}_approaches

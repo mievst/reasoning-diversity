@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+from unittest.mock import Mock
 
 import numpy as np
 import pytest
@@ -9,6 +10,7 @@ import pytest
 from reasoning_diversity.code_translation import (
     CODE_PROMPT,
     CodeExtractor,
+    CodeReview,
     parse_code,
     run_python,
     same_answer,
@@ -24,6 +26,7 @@ from reasoning_diversity.metrics.program import (
     ast_tree,
     signature,
     signature_diversity,
+    structured_signature,
     tree_edit_diversity,
 )
 from reasoning_diversity.records import (
@@ -148,6 +151,65 @@ def test_signature() -> None:
     assert signature_diversity([LOOP, SYMPY]) == pytest.approx(1.0)
 
 
+def test_structured_signature_distinguishes_operator_nesting() -> None:
+    codes = ["print(a / (b + c))", "print(a / b + c)"]
+    assert signature_diversity(codes) == pytest.approx(0.0)
+    assert signature_diversity(codes, structured=True) > 0
+
+
+def test_code_review_repairs_literal_and_keeps_audit_history() -> None:
+    review = CodeReview(
+        draft_prompt="{solution}",
+        review_prompt="{solution}\n{code}",
+        repair_prompt="{solution}\n{code}\n{issue}",
+        review_sampling=SamplingConfig(max_new_tokens=64),
+    )
+    extractor = CodeExtractor(sampling=SamplingConfig(max_new_tokens=64), review=review)
+    record = ProblemSamples(Problem("p", "question", "2"), [_completion(r"one plus one \boxed{2}")])
+    engine = Mock(max_model_len=128)
+    engine.tokenizer.apply_chat_template.return_value = [1]
+    accepted = json.dumps(
+        {"status": "complete", "transition": "add", "evidence": "1 + 1", "issue": ""}
+    )
+    engine.chat.side_effect = [
+        ["```python\nanswer = 2\nprint(answer)\n```"],
+        [accepted],
+        ["```python\nanswer = 1 + 1\nprint(answer)\n```"],
+        [accepted],
+    ]
+    extractor.annotate(engine, [record])
+    result = record.completions[0].code
+    assert result is not None
+    assert result["matches"]
+    assert result["review_status"] == "complete"
+    assert [entry["status"] for entry in result["review_history"]] == ["partial", "complete"]
+    assert engine.chat.call_count == 4
+    assert CodeSignature().select(record) == record.completions
+    result["review_status"] = "partial"
+    assert CodeSignature().select(record) == []
+
+
+def test_structured_signature_normalizes_calls_and_ignores_unreferenced_function() -> None:
+    original = """\
+from fractions import Fraction as ratio
+def compute():
+    return ratio(1, 4) + 1
+print(compute())
+"""
+    rewritten = """\
+import sympy as sp
+def unused():
+    return sum(i ** 2 for i in range(10))
+def answer():
+    return sp.Rational(1, 4) + 1
+print(answer())
+"""
+    expected = {"def", "call:rational", "op:Add"}
+    assert structured_signature(original) == expected
+    assert structured_signature(rewritten) == expected
+    assert structured_signature("def (") is None
+
+
 def test_code_metric_classes() -> None:
     def code(text: str, matches: bool) -> dict:
         return {"code": text, "output": "55", "matches": matches}
@@ -165,6 +227,7 @@ def test_code_metric_classes() -> None:
     assert CodeAst(matched_only=False)(record) > 0.0
     assert CodeAst(matched_only=False).name == "code_ast_any"
     assert CodeSignature(num_samples=1).name == "code_signature@1"
+    assert CodeSignature(structured=True).name == "code_signature_structured"
     assert np.isnan(CodeSignature(num_samples=1)(record))
     assert CodeMatchRate(num_samples=16).name == "code_match@16"
     assert CodeMatchRate()(record) == pytest.approx(2 / 3)

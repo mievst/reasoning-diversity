@@ -121,6 +121,23 @@ uv run rd-correlate root=experiments/<sweep>
 RPD повторяет код авторов: промпт скопирован дословно, расхождения со статьёй вынесены в
 опции (`metrics/rpd.py`, `steps.py`).
 
+## Проверка мер на наборах с известным числом подходов
+
+Протокол Lee et al. (EMNLP 2026, «Are We Measuring Strategy or Phrasing?»): мера должна
+ставить набор из k решений n + 1 разных подходов выше набора из n подходов (concordance;
+n = 1 — грубое различие, n = 2, 3 — тонкое). Задачи и планы подходов — их датасет
+(197 задач из train-части MATH, где все 3–4 плана признаны разными); каждое решение
+генерируется по своему плану, поэтому подход решения известен без судьи.
+
+```bash
+uv run rd-sample experiment=approaches                     # GPU: 8 решений на (задача, подход)
+uv run rd-steps run_dir=experiments/<sweep> annotate=all   # GPU: шаги (RPD) и код для всех решений
+uv run rd-approaches run_dir=experiments/<sweep>           # concordance.csv в папке каждой модели
+```
+
+Меры — `configs/metrics/approaches.yaml`, протокол — `approaches.py`. Ограничение: модель
+может не следовать плану, тогда метка подхода неверна; проверки следования плану нет.
+
 ## Чужой код и лицензии
 
 Заимствования из чужих репозиториев перечислены в [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)

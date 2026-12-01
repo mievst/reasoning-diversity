@@ -68,7 +68,10 @@ def collect(experiments: list[str], extras: bool) -> list[Item]:
         for path in sorted((CONFIGS / "encoder").glob("*.yaml")):
             items.append(Item(str(OmegaConf.load(path).model), "model", f"encoder:{path.stem}"))
         for path in sorted((CONFIGS / "benchmark").glob("*.yaml")):
-            items.append(Item(str(OmegaConf.load(path).path), "dataset", f"benchmark:{path.stem}"))
+            benchmark = OmegaConf.load(path)
+            # Остальные бенчмарки — не с HF Hub (approaches_free без _target_: наследует approaches)
+            if str(OmegaConf.select(benchmark, "_target_", default="")).endswith("HFBenchmark"):
+                items.append(Item(str(benchmark.path), "dataset", f"benchmark:{path.stem}"))
 
     unique: dict[tuple[str, str], Item] = {}
     for item in items:

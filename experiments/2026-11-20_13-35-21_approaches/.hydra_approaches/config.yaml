@@ -1,0 +1,58 @@
+encoders:
+  gemma:
+    _target_: reasoning_diversity.metrics.embedding.SentenceEncoder
+    model: google/embeddinggemma-2
+    prompt_name: SentenceSimilarity
+    max_seq_length: 8192
+    dtype: bfloat16
+    batch_size: 8
+metrics:
+  div_equ:
+    _target_: reasoning_diversity.metrics.diversity.DivEqu
+  div_equ_tex:
+    _target_: reasoning_diversity.metrics.diversity.DivEqu
+    latex_delimiters: true
+  entropy:
+    _target_: reasoning_diversity.metrics.diversity.TokenEntropy
+  entropy_char:
+    _target_: reasoning_diversity.metrics.diversity.TokenEntropy
+    per_char: true
+  rpd_score:
+    _target_: reasoning_diversity.metrics.diversity.RPD
+    encoder: ${encoders.gemma}
+    tie: first
+    aggregate: score
+  rpd_mean:
+    _target_: reasoning_diversity.metrics.diversity.RPD
+    encoder: ${encoders.gemma}
+    tie: first
+    aggregate: mean
+  code_ast:
+    _target_: reasoning_diversity.metrics.diversity.CodeAst
+  code_signature:
+    _target_: reasoning_diversity.metrics.diversity.CodeSignature
+  code_embedding:
+    _target_: reasoning_diversity.metrics.diversity.CodeEmbedding
+    encoder: ${encoders.gemma}
+  pairwise_ngram_2:
+    _target_: reasoning_diversity.metrics.diversity.PairwiseNgram
+    'n': 2
+  embedding_cosine:
+    _target_: reasoning_diversity.metrics.diversity.EmbeddingCosine
+    encoder: ${encoders.gemma}
+grader:
+  _target_: reasoning_diversity.grading.MathVerifyGrader
+  timeout: 5
+  strict: true
+run_dir: experiments/2026-11-20_13-35-21_approaches
+out_dir: ${run_dir}
+concordance:
+  _target_: reasoning_diversity.approaches.Concordance
+  k: 4
+  tiers:
+  - 1
+  - 2
+  - 3
+  repeats: 50
+  bootstrap: 2000
+  seed: 0

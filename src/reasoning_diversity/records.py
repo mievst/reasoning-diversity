@@ -21,6 +21,16 @@ class Problem:
     id: str
     question: str
     answer: str
+    # Указание, как решать (план подхода): идёт в промпт после условия, но не в question —
+    # разметка (rd-steps) и метрики видят чистое условие
+    hint: str | None = None
+    # Исходная задача, если эта — её вариант (задача × подход в benchmarks.ApproachBenchmark)
+    group: str | None = None
+
+    @property
+    def prompt_text(self) -> str:
+        """Текст задачи для промпта: условие и, если есть, указание."""
+        return self.question if self.hint is None else f"{self.question}\n\n{self.hint}"
 
 
 @dataclass

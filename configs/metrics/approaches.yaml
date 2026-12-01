@@ -1,0 +1,38 @@
+# Меры для rd-approaches: считаются на наборах по k решений, поэтому без num_samples.
+# RPD и кодовые меры — по разметке rd-steps (annotate=all: размечены все сэмплы).
+# n-граммы и косинус эмбеддингов — как у Lee et al. (бигрампы, Qwen3-Embedding-8B у них;
+# здесь EmbeddingGemma 2): сверка с их результатами.
+defaults:
+  - /encoder@_global_.encoders.gemma: embeddinggemma2
+  - approaches_signature
+  - _self_
+
+# --- DAPO ---
+div_equ: {_target_: reasoning_diversity.metrics.diversity.DivEqu}
+div_equ_tex: {_target_: reasoning_diversity.metrics.diversity.DivEqu, latex_delimiters: true}
+entropy: {_target_: reasoning_diversity.metrics.diversity.TokenEntropy}
+entropy_char: {_target_: reasoning_diversity.metrics.diversity.TokenEntropy, per_char: true}
+
+# --- RPD (steps.jsonl) ---
+rpd_score:
+  _target_: reasoning_diversity.metrics.diversity.RPD
+  encoder: ${encoders.gemma}
+  tie: first
+  aggregate: score
+rpd_mean:
+  _target_: reasoning_diversity.metrics.diversity.RPD
+  encoder: ${encoders.gemma}
+  tie: first
+  aggregate: mean
+
+# --- Код (code.jsonl): только переводы, которые дали ответ трассы ---
+code_ast: {_target_: reasoning_diversity.metrics.diversity.CodeAst}
+code_embedding:
+  _target_: reasoning_diversity.metrics.diversity.CodeEmbedding
+  encoder: ${encoders.gemma}
+
+# --- Сверка со статьёй ---
+pairwise_ngram_2: {_target_: reasoning_diversity.metrics.diversity.PairwiseNgram, n: 2}
+embedding_cosine:
+  _target_: reasoning_diversity.metrics.diversity.EmbeddingCosine
+  encoder: ${encoders.gemma}

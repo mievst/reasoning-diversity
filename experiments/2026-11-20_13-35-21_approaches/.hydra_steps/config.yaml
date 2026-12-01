@@ -1,0 +1,181 @@
+model:
+  name: qwen3_14b_fp8
+  name_or_path: Qwen/Qwen3-14B-FP8
+  family: qwen3-14b
+  stage: extractor
+  dtype: bfloat16
+  max_model_len: 20480
+  max_new_tokens: 8192
+  gpu_memory_utilization: 0.9
+annotators:
+  steps:
+    _target_: reasoning_diversity.steps.StepExtractor
+    sampling:
+      _target_: reasoning_diversity.engine.SamplingConfig
+      'n': 1
+      temperature: 0.1
+      top_p: 0.95
+      max_new_tokens: 8192
+      logprobs: null
+    enable_thinking: null
+    skip_truncated: true
+    num_samples: ${annotate.num_samples}
+  code:
+    _target_: reasoning_diversity.code_translation.CodeExtractor
+    filename: ${oc.select:code_protocol.annotation_file,code.jsonl}
+    review: ${oc.select:code_protocol.review,null}
+    sampling:
+      _target_: reasoning_diversity.engine.SamplingConfig
+      'n': 1
+      temperature: 0.1
+      top_p: 0.95
+      max_new_tokens: 8192
+      logprobs: null
+    enable_thinking: null
+    skip_truncated: true
+    num_samples: ${annotate.num_samples}
+    timeout: 10
+    memory_mb: 2048
+    workers: null
+annotate:
+  num_samples: null
+code_protocol:
+  annotation_file: code_reviewed.jsonl
+  paraphrases_file: paraphrases_reviewed.jsonl
+  source_paraphrases: paraphrases.jsonl
+  review:
+    _target_: reasoning_diversity.code_translation.CodeReview
+    max_repairs: 1
+    review_sampling:
+      _target_: reasoning_diversity.engine.SamplingConfig
+      'n': 1
+      temperature: 0.0
+      max_new_tokens: 1024
+      logprobs: null
+    draft_prompt: 'Translate the supplied solution into one executable Python code
+      block.
+
+      Follow the actual derivation in the solution. Preserve every key intermediate
+
+      result and compute later results from it. A comment may explain a step, but
+
+      it cannot replace the computation of that step. Do not precompute a key
+
+      result, bake in a formula the solution derives, or add unused operations
+
+      to simulate its derivation.
+
+      If a key transition cannot be encoded faithfully, translate what you can
+
+      and identify the missing transition in a comment. Preserve the solution''s
+
+      final answer and print it on the last line. Use only the Python standard
+
+      library, SymPy and NumPy. Do not read files, use the network or prompt for input.
+
+      Return only the Python code block.
+
+
+      Problem:
+
+      {question}
+
+
+      Solution:
+
+      {solution}'
+    review_prompt: 'Audit this Python translation against the supplied mathematical
+      solution.
+
+      Identify the key transition that establishes the answer or the main
+
+      intermediate result. Check whether executable code represents that
+
+      transition and uses its result in subsequent reasoning. Matching the final
+
+      answer, mentioning the step in a comment, a hard-coded consequence, or
+
+      leaving it in unused code does not establish fidelity. Check that the
+
+      program retains the original method. Do not solve the problem yourself.
+
+      Return only a JSON object with string keys "status", "transition", "evidence"
+
+      and "issue". Set "status" to "complete" or "partial". For a complete
+
+      translation, quote a short verbatim fragment of executable code in
+
+      "evidence" and leave "issue" empty. For a partial translation, describe
+
+      one concrete missing or substituted transition in "issue".
+
+
+      Problem:
+
+      {question}
+
+
+      Solution:
+
+      {solution}
+
+
+      Python translation:
+
+      {code}'
+    repair_prompt: 'Revise this Python translation using the review below. Follow
+      the supplied
+
+      solution and implement the missing key transition with executable code.
+
+      Use its result to compute the final answer. If that is infeasible,
+
+      record exactly what remains missing in a comment. Preserve the solution''s
+
+      method and final answer. Use only the Python standard library, SymPy and
+
+      NumPy. Do not read files, use the network or prompt for input. Print the
+
+      answer on the last line. Return only one executable Python code block.
+
+
+      Problem:
+
+      {question}
+
+
+      Solution:
+
+      {solution}
+
+
+      Python translation:
+
+      {code}
+
+
+      Review:
+
+      {issue}'
+run_dir: experiments/2026-11-20_13-35-21_approaches
+seed: 0
+paraphrase:
+  enabled: true
+  pairs: 40
+  sampling:
+    _target_: reasoning_diversity.engine.SamplingConfig
+    'n': 1
+    temperature: 0.3
+    max_new_tokens: 8192
+    logprobs: null
+engine:
+  _target_: reasoning_diversity.engine.VLLMEngine
+  model: ${model.name_or_path}
+  dtype: ${model.dtype}
+  max_model_len: ${model.max_model_len}
+  gpu_memory_utilization: ${model.gpu_memory_utilization}
+  seed: ${seed}
+  extra_args: ${oc.select:model.engine_args,null}
+weights:
+  download: true
+  cleanup: false

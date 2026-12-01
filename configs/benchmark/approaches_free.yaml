@@ -1,0 +1,7 @@
+# Те же задачи без указаний, как решать: для меток подходов нужен судья (не реализован)
+defaults:
+  - approaches
+  - _self_
+
+name: approaches_free
+mode: free
