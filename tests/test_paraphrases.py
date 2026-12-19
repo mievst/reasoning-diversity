@@ -4,11 +4,17 @@ from unittest.mock import Mock
 
 import pytest
 
-from reasoning_diversity.approaches import Concordance
-from reasoning_diversity.engine import SamplingConfig, VLLMEngine
+from reasoning_diversity.analysis.approaches import Concordance
+from reasoning_diversity.analysis.paraphrases import (
+    END,
+    evaluate,
+    generate,
+    reannotate_code,
+    select_pairs,
+)
 from reasoning_diversity.metrics.diversity import CodeSignature, PairwiseNgram
-from reasoning_diversity.paraphrases import END, evaluate, generate, reannotate_code, select_pairs
 from reasoning_diversity.records import Completion, Problem, ProblemSamples
+from reasoning_diversity.sampling.engine import SamplingConfig, VLLMEngine
 
 
 @pytest.mark.parametrize(("second_answer", "valid_pairs"), [(2, 1), (3, 0)])

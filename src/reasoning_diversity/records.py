@@ -7,7 +7,7 @@
 import json
 import os
 from collections.abc import Iterable
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 
 # Разметка сэмплов от rd-steps: поле Completion → файл рядом с samples.jsonl
@@ -150,3 +150,26 @@ def read_jsonl(path: str | Path) -> list[ProblemSamples]:
                 )
             )
     return records
+
+
+def read_paraphrase_pairs(path: Path) -> list[dict]:
+    """Прочитать пары из артефакта парафразов."""
+    with path.open(encoding="utf-8") as f:
+        return [json.loads(line) for line in f]
+
+
+def resolve_paraphrase_pair(
+    row: dict, lookup: dict[str, ProblemSamples]
+) -> tuple[list[ProblemSamples], list[ProblemSamples | None]]:
+    """Найти сохранённые ответы по problem_id и индексу."""
+    originals, variants = [], []
+    for ref in row["solutions"]:
+        record = lookup[ref["problem_id"]]
+        completion = record.completions[ref["index"]]
+        completion = replace(completion, code=ref.get("original_code", completion.code))
+        originals.append(ProblemSamples(record.problem, [completion]))
+        variant = ref["variant"]
+        variants.append(
+            ProblemSamples(record.problem, [Completion(**variant)]) if variant else None
+        )
+    return originals, variants

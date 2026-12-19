@@ -1,12 +1,13 @@
+# @package _global_
 # Шаг 1: семплирование (GPU). Эксперимент целиком: uv run rd-sample experiment=dapo_debug
 defaults:
-  - benchmark: math500
-  - model: qwen3_0.6b_base   # модель подтягивает свой prompt (model.prompt)
-  - sampling: default
-  - greedy: null             # greedy=enabled — ещё жадный проход для pass@1 (Potential@k)
-  - grader: math_verify
+  - /benchmark: math500
+  - /model: qwen3_0.6b_base   # модель подтягивает свой prompt (model.prompt)
+  - /sampling: default
+  - /greedy: null             # greedy=enabled — ещё жадный проход для pass@1 (Potential@k)
+  - /grader: math_verify
   - _self_
-  - experiment: null
+  - /experiment: null
 
 name: ${benchmark.name}_${model.name}
 seed: 0
@@ -24,7 +25,7 @@ skip_done: true
 chunk_size: ${oc.select:model.chunk_size,100}
 
 engine:
-  _target_: reasoning_diversity.engine.VLLMEngine
+  _target_: reasoning_diversity.sampling.engine.VLLMEngine
   model: ${model.name_or_path}
   dtype: ${model.dtype}
   max_model_len: ${model.max_model_len}

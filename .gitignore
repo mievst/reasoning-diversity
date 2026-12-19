@@ -14,6 +14,13 @@ htmlcov/
 # Environments (uv.lock НЕ игнорируем — он нужен для воспроизводимости)
 .venv/
 .env
+.env.*
+!.env.example
+
+# Локальные инструкции, полученные материалы и рабочие документы
+/AGENTS.md
+/verifier-grounded-diversity-experiments/
+/docs/*.docx
 
 # IDE
 .idea/
@@ -42,6 +49,13 @@ experiments/**/samples/
 experiments/**/*.log
 experiments/**/*.jsonl
 experiments/**/partial.meta.json
+experiments/**/*.tar.gz
+experiments/**/*.zip
+experiments/**/panel.json
+experiments/**/.hydra*/
+experiments/*_e1_audit/
+experiments/dapo_wave1/analysis/*
+!experiments/dapo_wave1/analysis/*.csv
 
 # Отладочные прогоны (make smoke)
 experiments/*_smoke/

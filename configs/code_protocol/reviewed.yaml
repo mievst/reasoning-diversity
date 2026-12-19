@@ -2,10 +2,10 @@ annotation_file: code_reviewed.jsonl
 paraphrases_file: paraphrases_reviewed.jsonl
 source_paraphrases: paraphrases.jsonl
 review:
-  _target_: reasoning_diversity.code_translation.CodeReview
+  _target_: reasoning_diversity.annotation.code_translation.CodeReview
   max_repairs: 1
   review_sampling:
-    _target_: reasoning_diversity.engine.SamplingConfig
+    _target_: reasoning_diversity.sampling.engine.SamplingConfig
     n: 1
     temperature: 0.0
     max_new_tokens: 1024

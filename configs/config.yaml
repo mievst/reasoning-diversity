@@ -1,0 +1,21 @@
+# Вход в эксперименты. Каталоги model/, benchmark/ и metrics/ подключают этапы.
+defaults:
+  - pipeline@approaches: approaches
+  - pipeline@dapo: dapo
+  - _self_
+
+name: ???
+stages: null  # По умолчанию все этапы эксперимента в порядке из pipeline/
+dry_run: true
+run_dir: null  # Существующие сэмплы или папка для возобновления многоэтапного прогона
+replay_mode: both  # E1: both, manual, extracted
+out_dir: experiments/${now:%Y-%m-%d_%H-%M-%S-%f}_${name}
+work_dir: ${out_dir}  # При run_dir указывает на существующий прогон
+workflow: null  # Подставляется из experiment/<name>.yaml
+
+hydra:
+  run:
+    dir: ${out_dir}
+  output_subdir: .hydra_run
+  job:
+    chdir: false

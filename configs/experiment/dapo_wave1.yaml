@@ -4,6 +4,8 @@
 #   uv run rd-correlate 'root=[<wave1>,<wave2>,<wave3>]' hydra.run.dir=experiments/analysis_all
 #
 # MiMo-7B-RL-Zero: ризонер, до 16K токенов, самая дорогая модель волны.
+pipeline: dapo
+
 defaults:
   - override /sampling: dapo
   - override /greedy: enabled

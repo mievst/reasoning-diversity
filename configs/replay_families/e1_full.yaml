@@ -1,0 +1,505 @@
+# Варианты для 56 общих с RPD пар вне пилота. Эталоны зафиксированы до генерации.
+'11':
+  v1:
+    question: "A plane through the center of a cube of side 2 cuts a regular hexagon from it. The cube contains its inscribed sphere. Find the area in the hexagon outside the disk cut from that sphere."
+    answer: "\\frac{4(3\\sqrt3-\\pi)}4"
+    reference: "Central regular hexagon has edge L/sqrt(2); disk radius L/2."
+  v2:
+    question: "A plane through the center of a cube of side 3 cuts a regular hexagon from it. The cube contains its inscribed sphere. Find the area in the hexagon outside the disk cut from that sphere."
+    answer: "\\frac{9(3\\sqrt3-\\pi)}4"
+    reference: "Central regular hexagon has edge L/sqrt(2); disk radius L/2."
+'18':
+  v1:
+    question: "Real numbers $a,b,c,d$ satisfy $|a-b|+|c-d|=25$ and $|a-c|+|b-d|=3$. Find all possible values of $|a-d|+|b-c|$."
+    answer: "25"
+    reference: "Since T>S, a-b and c-d share a sign; the crossed differences do too because their difference has magnitude at most S."
+  v2:
+    question: "Real numbers $a,b,c,d$ satisfy $|a-b|+|c-d|=14$ and $|a-c|+|b-d|=10$. Find all possible values of $|a-d|+|b-c|$."
+    answer: "14"
+    reference: "Since T>S, a-b and c-d share a sign; the crossed differences do too because their difference has magnitude at most S."
+'21':
+  v1:
+    question: "AB=30 and AC=40. The circles with diameters AB and AC meet at A and D, and AD=12. Find the distance from A to line BC."
+    answer: "12"
+    reference: "Thales gives DB and DC both perpendicular to AD."
+  v2:
+    question: "AB=15 and AC=25. The circles with diameters AB and AC meet at A and D, and AD=9. Find the distance from A to line BC."
+    answer: "9"
+    reference: "Thales gives DB and DC both perpendicular to AD."
+'60':
+  v1:
+    question: "Evaluate $\\sum_{n=0}^{\\infty} 3^{2^n}/(3^{2^{n+1}}-1)$."
+    answer: "\\frac12"
+    reference: "Each term is 1/(b^k-1)-1/(b^(2k)-1)."
+  v2:
+    question: "Evaluate $\\sum_{n=1}^{\\infty} 2^{2^n}/(2^{2^{n+1}}-1)$."
+    answer: "\\frac13"
+    reference: "Each term is 1/(b^k-1)-1/(b^(2k)-1)."
+'64':
+  v1:
+    question: "Along 8 consecutive blocks, one boy and one girl live on each block. Count perfect boy-girl pairings with block distance at most one."
+    answer: "34"
+    reference: "Pair the first block in place or swap the first two; without in-place pairs every swap is forced."
+  v2:
+    question: "Along 9 consecutive blocks, one boy and one girl live on each block. Count perfect boy-girl pairings with block distance exactly one."
+    answer: "0"
+    reference: "Pair the first block in place or swap the first two; without in-place pairs every swap is forced."
+'74':
+  v1:
+    question: "Find the perpendicular distance between opposite faces of a regular octahedron with edge 2."
+    answer: "\\frac{2\\sqrt6}{3}"
+    reference: "Distance is twice the inradius L*sqrt(6)/6."
+  v2:
+    question: "Find the perpendicular distance between opposite faces of a regular octahedron with edge 5."
+    answer: "\\frac{5\\sqrt6}{3}"
+    reference: "Distance is twice the inradius L*sqrt(6)/6."
+'77':
+  v1:
+    question: "A contest has 5 problems, each awarding 0, 1 or 8 points. How many distinct totals are possible?"
+    answer: "21"
+    reference: "Enumerate counts of 1- and p-point scores; deduplicate totals."
+  v2:
+    question: "A contest has 7 problems, each awarding 0, 1 or 4 points. How many distinct totals are possible?"
+    answer: "26"
+    reference: "Enumerate counts of 1- and p-point scores; deduplicate totals."
+'80':
+  v1:
+    question: "Distribute 14 shares among four people, giving each a positive integer number. No one may have more than 7 shares. Count allocations."
+    answer: "206"
+    reference: "Count bounded positive compositions."
+  v2:
+    question: "Distribute 15 shares among four people, giving each a positive integer number. No one may have more than 6 shares. Count allocations."
+    answer: "140"
+    reference: "Count bounded positive compositions."
+'83':
+  v1:
+    question: "If $|x+y|=17,\\ |x-y|=c$ has exactly two real solutions, find $c$."
+    answer: "0"
+    reference: "Invertible coordinates u=x+y and v=x-y give two signs per positive target, one for zero."
+  v2:
+    question: "For how many integers $c$ in $[0,8]$ does the system $|x+y|=17,\\ |x-y|=c$ have exactly four solutions?"
+    answer: "8"
+    reference: "Invertible coordinates u=x+y and v=x-y give two signs per positive target, one for zero."
+'87':
+  v1:
+    question: "Place 7 nonattacking rooks on an 7 by 7 board, forbidding all four corners. Count placements."
+    answer: "2400"
+    reference: "Inclusion-exclusion on forbidden corner assignments."
+  v2:
+    question: "Place 7 nonattacking rooks on an 7 by 7 board, forbidding the two corners of the top row. Count placements."
+    answer: "3600"
+    reference: "Inclusion-exclusion on forbidden corner assignments."
+'90':
+  v1:
+    question: "Choose uniformly among the first 90 positive multiples of 72. What is the probability that the chosen number is divisible by 108?"
+    answer: "\\frac{1}{3}"
+    reference: "Valid indices are multiples of n/gcd(m,n)."
+  v2:
+    question: "Choose uniformly among the first 100 positive multiples of 84. What is the probability that the chosen number is divisible by 126?"
+    answer: "\\frac{33}{100}"
+    reference: "Valid indices are multiples of n/gcd(m,n)."
+'97':
+  v1:
+    question: "Count pairs of positive integers $a\\le b$ satisfying $1/a+1/b=1/4$."
+    answer: "3"
+    reference: "Factor (a-n)(b-n)=n^2 and choose first factor <= n."
+  v2:
+    question: "Count pairs of positive integers $a\\le b$ satisfying $1/a+1/b=1/12$."
+    answer: "8"
+    reference: "Factor (a-n)(b-n)=n^2 and choose first factor <= n."
+'108':
+  v1:
+    question: "Find the greatest common divisor of all integers 14^n+4 for positive integers n."
+    answer: "2"
+    reference: "First two terms give gcd(a+c,c(c+1)); modulo it, a^n is -c for every n>=1."
+  v2:
+    question: "Find the greatest common divisor of all integers 26^n+4 for positive integers n."
+    answer: "10"
+    reference: "First two terms give gcd(a+c,c(c+1)); modulo it, a^n is -c for every n>=1."
+'109':
+  v1:
+    question: "Count three-digit numbers with all digits in 1 through 5 for which at least one of abc, bca and cab is divisible by 7."
+    answer: "54"
+    reference: "Enumerate all digit triples and test the three rotations."
+  v2:
+    question: "Count three-digit numbers with all digits in 1 through 6 for which at least one of abc, bca and cab is divisible by 13."
+    answer: "48"
+    reference: "Enumerate all digit triples and test the three rotations."
+'120':
+  v1:
+    question: "Find the sum of positive even integers less than 151 that are not divisible by 12."
+    answer: "4764"
+    reference: "Subtract the arithmetic progression of multiples of lcm(2,d)."
+  v2:
+    question: "Find the sum of positive even integers less than 171 that are not divisible by 9."
+    answer: "6500"
+    reference: "Subtract the arithmetic progression of multiples of lcm(2,d)."
+'135':
+  v1:
+    question: "Evaluate $\\sum_{1\\le a<b<c} 1/(2^a 3^b 4^c)$."
+    answer: "\\frac{1}{759}"
+    reference: "Set b=a+i, c=b+j; three geometric sums."
+  v2:
+    question: "Evaluate $\\sum_{1\\le a\\le b<c} 1/(2^a 3^b 5^c)$."
+    answer: "\\frac{15}{1624}"
+    reference: "Set b=a+i, c=b+j; three geometric sums."
+'148':
+  v1:
+    question: "Complex numbers $a,b,c$ obey $b(a+2)=c(b+2)=a(c+2)=-4$. Find all possible values of $abc$."
+    answer: "8"
+    reference: "The map b=-k^2/(a+k) gives c=-k(a+k)/a and abc=k^3."
+  v2:
+    question: "Complex numbers $a,b,c$ obey $b(a+3)=c(b+3)=a(c+3)=-9$. Find all possible values of $abc$."
+    answer: "27"
+    reference: "The map b=-k^2/(a+k) gives c=-k(a+k)/a and abc=k^3."
+'158':
+  v1:
+    question: "The medians from A and B in triangle ABC are perpendicular. If BC=5 and AC=5, find AB."
+    answer: "\\sqrt{10}"
+    reference: "Centroid vectors for A and B are orthogonal, hence AC^2+BC^2=5 AB^2."
+  v2:
+    question: "The medians from A and B in triangle ABC are perpendicular. If BC=8 and AC=6, find AB."
+    answer: "2\\sqrt5"
+    reference: "Centroid vectors for A and B are orthogonal, hence AC^2+BC^2=5 AB^2."
+'167':
+  v1:
+    question: "B is between A and C, with AB=5, BC=15. Point D is off line AC, AD=CD, and AD and BD are integers. Find the sum of all possible perimeters of triangle ACD."
+    answer: "144"
+    reference: "AD^2-BD^2=AB*BC by using the perpendicular bisector. Enumerate factor pairs."
+  v2:
+    question: "B is between A and C, with AB=7, BC=21. Point D is off line AC, AD=CD, and AD and BD are integers. Find the sum of all possible perimeters of triangle ACD."
+    answer: "256"
+    reference: "AD^2-BD^2=AB*BC by using the perpendicular bisector. Enumerate factor pairs."
+'174':
+  v1:
+    question: "In triangle ABC, AB=12, BC=16 and AC=20. The internal angle bisector from C meets AB at D. Find CD."
+    answer: "\\frac{16\\sqrt{10}}3"
+    reference: "Angle bisector length squared is AC*BC*(1-AB^2/(AC+BC)^2)."
+  v2:
+    question: "In triangle ABC, AB=12 and AC=BC=10. The internal angle bisector from C meets AB at D. Find CD."
+    answer: "8"
+    reference: "Angle bisector length squared is AC*BC*(1-AB^2/(AC+BC)^2)."
+'189':
+  v1:
+    question: "Positive real numbers $x,y$ satisfy $8xy-x/y^2-y/x^2=6$. Find the sum of possible values of $(2x-1)(2y-1)$."
+    answer: "1"
+    reference: "With u=1/x,v=1/y use (u+v-r)(u^2+v^2+r^2-uv+ru+rv)=0; the exceptional u=v=-r gives value 4."
+  v2:
+    question: "Nonzero real numbers $x,y$ satisfy $27xy-x/y^2-y/x^2=9$. Find the sum of possible values of $(3x-1)(3y-1)$."
+    answer: "5"
+    reference: "With u=1/x,v=1/y use (u+v-r)(u^2+v^2+r^2-uv+ru+rv)=0; the exceptional u=v=-r gives value 4."
+'194':
+  v1:
+    question: "For roots $a,b,c,d$ of $x^4+6x^3-7x^2+4x+2=0$, find the sum of $1/(uv)$ over the six unordered pairs of roots."
+    answer: "-\\frac72"
+    reference: "The sum is elementary symmetric coefficient e2/e4."
+  v2:
+    question: "For roots $a,b,c,d$ of $x^4-3x^3+12x^2-5x-8=0$, find the sum of $1/(uv)$ over the six unordered pairs of roots."
+    answer: "-\\frac32"
+    reference: "The sum is elementary symmetric coefficient e2/e4."
+'195':
+  v1:
+    question: "Let $f:\\mathbb R\\to\\mathbb R$ satisfy $f(x^2+yf(z))=xf(x)+zf(y)$ for all real $x,y,z$. Find the sum of all possible values of $f(7)$."
+    answer: "7"
+    reference: "Over R, f=0 or f=id: the nonzero case gives f(f(z))=z, multiplicativity and additivity via nonnegative squares; check the finite variant by enumerating 27 maps."
+  v2:
+    question: "Let $f:\\mathbb Z/3\\mathbb Z\\to\\mathbb Z/3\\mathbb Z$ satisfy $f(x^2+yf(z))=xf(x)+zf(y)$ for all residues, with arithmetic modulo 3. How many such functions are there?"
+    answer: "2"
+    reference: "Over R, f=0 or f=id: the nonzero case gives f(f(z))=z, multiplicativity and additivity via nonnegative squares; check the finite variant by enumerating 27 maps."
+'207':
+  v1:
+    question: "Find all rational roots of $6x^4+x^3+2x^2+4x-3=0$."
+    answer: "\\left\\{-1,\\frac12\\right\\}"
+    reference: "The quadratic factor has negative discriminant; solve the two linear factors."
+  v2:
+    question: "Find all rational roots of $6x^4+x^3+x^2-16x-12=0$."
+    answer: "\\left\\{-\\frac23,\\frac32\\right\\}"
+    reference: "The quadratic factor has negative discriminant; solve the two linear factors."
+'212':
+  v1:
+    question: "In a rectangular box take A=(0,0,0), C=(3,4,0), H=(0,4,3). Find sin(HAC)."
+    answer: "\\frac{3\\sqrt{41}}{25}"
+    reference: "Vectors have length 5; dot products are 16 and 9."
+  v2:
+    question: "In a rectangular box take A=(0,0,0), C=(4,3,0), H=(0,3,4). Find sin(HAC)."
+    answer: "\\frac{4\\sqrt{34}}{25}"
+    reference: "Vectors have length 5; dot products are 16 and 9."
+'230':
+  v1:
+    question: "Let $a,b,c$ be integers. The monic gcd of $x^2+ax+b$ and $x^2+bx+c$ is $x-2$ and the monic lcm is $x^3+x^2-10x+8$. Find $a+b+c$."
+    answer: "-9"
+    reference: "Factor the lcm, distribute its distinct noncommon roots and enforce coefficient b in both polynomials."
+  v2:
+    question: "Let $a,b,c$ be integers. The monic gcd of $x^2+ax+b$ and $x^2+bx+c$ is $x+2$ and the monic lcm is $x^3-9x^2+2x+48$. Find $a+b+c$."
+    answer: "-23"
+    reference: "Factor the lcm, distribute its distinct noncommon roots and enforce coefficient b in both polynomials."
+'231':
+  v1:
+    question: "Find the value of $k$ such that $2x+3y+k=0$ is tangent to $y^2=8x$."
+    answer: "9"
+    reference: "Substitute x=y^2/(4p) and set the discriminant to zero."
+  v2:
+    question: "Find the value of $k$ such that $4x+5y+k=0$ is tangent to $y^2=12x$."
+    answer: "\\frac{75}{4}"
+    reference: "Substitute x=y^2/(4p) and set the discriminant to zero."
+'233':
+  v1:
+    question: "Find all complex solutions of $z^4=-64$."
+    answer: "\\left\\{2+2i,2-2i,-2+2i,-2-2i\\right\\}"
+    reference: "Raise each of four distinct candidates to the fourth power; degree four gives completeness."
+  v2:
+    question: "Find all complex solutions of $z^4=16$."
+    answer: "\\left\\{2,-2,2i,-2i\\right\\}"
+    reference: "Raise each of four distinct candidates to the fourth power; degree four gives completeness."
+'236':
+  v1:
+    question: "In triangle ABC, E is on AC with AE/AC=1/2 and F is on AB with AF/AB=1/2. The area of ABC is 40. Find the area of CEF."
+    answer: "10"
+    reference: "Area scales by CE/CA and AF/AB."
+  v2:
+    question: "In triangle ABC, E is on AC with AE/AC=1/3 and F is on AB with AF/AB=3/4. The area of ABC is 36. Find the area of CEF."
+    answer: "18"
+    reference: "Area scales by CE/CA and AF/AB."
+'240':
+  v1:
+    question: "For the three real roots $p,q,r$ of $x^3-7x^2+14x-8=0$, find $1/p^2+1/q^2+1/r^2$."
+    answer: "\\frac{21}{16}"
+    reference: "The roots are (1,2,4) and (1,-2,-3)."
+  v2:
+    question: "For the three real roots $p,q,r$ of $x^3+4x^2+x-6=0$, find $1/p^2+1/q^2+1/r^2$."
+    answer: "\\frac{49}{36}"
+    reference: "The roots are (1,2,4) and (1,-2,-3)."
+'243':
+  v1:
+    question: "For real $x,y,z$ with $x^2+y^2+z^2=2(x+y+z)$, let $M,m$ be the maximum and minimum of $xy+xz+yz$. Find $M+8m$."
+    answer: "8"
+    reference: "Let s=x+y+z; feasible s is [0,3k] and pair sum is (s^2-ks)/2."
+  v2:
+    question: "For real $x,y,z$ with $x^2+y^2+z^2=6(x+y+z)$, let $M,m$ be the maximum and minimum of $xy+xz+yz$. Find $M+4m$."
+    answer: "90"
+    reference: "Let s=x+y+z; feasible s is [0,3k] and pair sum is (s^2-ks)/2."
+'250':
+  v1:
+    question: "Triangle ABC has AB=7, BC=10, AC=9. The line through the incenter parallel to BC meets AB at M and AC at N. Find the perimeter of AMN."
+    answer: "16"
+    reference: "Similarity ratio is 1-r/h = 1-BC/(AB+BC+AC)."
+  v2:
+    question: "Triangle ABC has AB=13, BC=14, AC=15. The line through the incenter parallel to BC meets AB at M and AC at N. Find the perimeter of AMN."
+    answer: "28"
+    reference: "Similarity ratio is 1-r/h = 1-BC/(AB+BC+AC)."
+'270':
+  v1:
+    question: "Find the complex number $z$ satisfying $|z-3|=|z+1|=|z-i|$."
+    answer: "1-i"
+    reference: "The real coordinate is the midpoint of the two real points; the imaginary coordinate follows from squared distances."
+  v2:
+    question: "Find the complex number $z$ satisfying $|z-2|=|z+4|=|z-2i|$."
+    answer: "-1-i"
+    reference: "The real coordinate is the midpoint of the two real points; the imaginary coordinate follows from squared distances."
+'277':
+  v1:
+    question: "Find the number of ordered real pairs $(x,y)$ satisfying $x+2y=2$ and $\\big||x|-|y|\\big|=1$."
+    answer: "3"
+    reference: "Solve each signed linear branch and deduplicate intersections."
+  v2:
+    question: "Find the number of ordered real pairs $(x,y)$ satisfying $x+3y=1$ and $\\big||x|-|y|\\big|=2$."
+    answer: "2"
+    reference: "Solve each signed linear branch and deduplicate intersections."
+'278':
+  v1:
+    question: "Point $I=(4,-1)$ on a triangle is translated by vector $(-3,5)$ along with the triangle. Find the coordinates of $I'$."
+    answer: "\\left(1,4\\right)"
+    reference: "Add translation vector componentwise."
+  v2:
+    question: "Point $I=(-3,2)$ on a triangle is translated by vector $(7,-6)$ along with the triangle. Find the coordinates of $I'$."
+    answer: "\\left(4,-4\\right)"
+    reference: "Add translation vector componentwise."
+'294':
+  v1:
+    question: "Index Pascal rows from zero. Let a_i, b_i and c_i be the entries in rows 15, 16, 17, respectively. Find sum(b_i/c_i) over the whole middle row minus sum(a_i/b_i) over the whole first row."
+    answer: "\\frac{1}{2}"
+    reference: "By the hockey-stick identity sum_i C(n,i)/C(n+h,i)=(n+h+1)/(h+1)."
+  v2:
+    question: "Index Pascal rows from zero. Let a_i, b_i and c_i be the entries in rows 10, 12, 14, respectively. Find sum(b_i/c_i) over the whole middle row minus sum(a_i/b_i) over the whole first row."
+    answer: "\\frac{2}{3}"
+    reference: "By the hockey-stick identity sum_i C(n,i)/C(n+h,i)=(n+h+1)/(h+1)."
+'296':
+  v1:
+    question: "A regular hexagon ABCDEF with successive vertices has side length 6. Find the area of quadrilateral BCEF."
+    answer: "36\\sqrt3"
+    reference: "BCEF is a rectangle; ABCD is a trapezoid with bases L and 2L and height sqrt(3)L/2."
+  v2:
+    question: "A regular hexagon ABCDEF with successive vertices has side length 8. Find the area of quadrilateral ABCD."
+    answer: "48\\sqrt3"
+    reference: "BCEF is a rectangle; ABCD is a trapezoid with bases L and 2L and height sqrt(3)L/2."
+'323':
+  v1:
+    question: "ABC and ADC are isosceles with AB=BC and AD=DC; D lies inside ABC. The vertex angles ABC and ADC are 50 and 120 degrees. Find angle BAD in degrees."
+    answer: "35"
+    reference: "Subtract the two base angles at A."
+  v2:
+    question: "ABC and ADC are isosceles with AB=BC and AD=DC; D lies inside ABC. The vertex angles ABC and ADC are 70 and 150 degrees. Find angle BAD in degrees."
+    answer: "40"
+    reference: "Subtract the two base angles at A."
+'338':
+  v1:
+    question: "Positive integers A and B have ratio 4:5 and least common multiple 180. Find their greatest common divisor."
+    answer: "9"
+    reference: "Reduce the ratio to coprime terms, then divide lcm by their product."
+  v2:
+    question: "Positive integers A and B have ratio 6:8 and least common multiple 144. Find their greatest common divisor."
+    answer: "12"
+    reference: "Reduce the ratio to coprime terms, then divide lcm by their product."
+'341':
+  v1:
+    question: "For real $x,y,z$ with $x+y+z=3$ and $x^2+y^2+z^2=5$, find the sum of the greatest and least possible values of $x$."
+    answer: "2"
+    reference: "The sphere cut by x+y+z=S is centrally symmetric around (S/3,S/3,S/3)."
+  v2:
+    question: "For real $x,y,z$ with $x+y+z=9$ and $x^2+y^2+z^2=35$, find the sum of the greatest and least possible values of $x$."
+    answer: "6"
+    reference: "The sphere cut by x+y+z=S is centrally symmetric around (S/3,S/3,S/3)."
+'345':
+  v1:
+    question: "In rectangle ABCD, AB=8, BC=4. Points F and G lie on CD with DF=3, GC=1. Lines AF and BG meet at E. Find the area of triangle AEB."
+    answer: "32"
+    reference: "Horizontal position equations give height E = h*w/(f+g)."
+  v2:
+    question: "In rectangle ABCD, AB=8, BC=4. Points F and G lie on CD with DF=6, GC=5. Lines AF and BG meet at E. Find the area of triangle AEB."
+    answer: "\\frac{128}{11}"
+    reference: "Horizontal position equations give height E = h*w/(f+g)."
+'350':
+  v1:
+    question: "A circle passes through $(0,0)$ and is tangent to $y=x^2$ at $(1,1)$. Find its center."
+    answer: "(-1,2)"
+    reference: "Intersect the normal through the contact point with the perpendicular bisector of the chord."
+  v2:
+    question: "A circle passes through $(0,4)$ and is tangent to $y=x^2$ at $(2,4)$. Find its center."
+    answer: "\\left(1,\\frac{17}{4}\\right)"
+    reference: "Intersect the normal through the contact point with the perpendicular bisector of the chord."
+'356':
+  v1:
+    question: "Find the sum of all real solutions of $7=(x^3-4x^2-12x)/(x+2)$."
+    answer: "6"
+    reference: "Cancel only for x != -2. The quadratic roots are (-1,7) and (-2,8), respectively."
+  v2:
+    question: "Find the sum of all real solutions of $16=(x^3-4x^2-12x)/(x+2)$."
+    answer: "8"
+    reference: "Cancel only for x != -2. The quadratic roots are (-1,7) and (-2,8), respectively."
+'389':
+  v1:
+    question: "Find the difference between the larger and smaller roots of $(x-4)(x+4)=19x-76$."
+    answer: "11"
+    reference: "Factor (x-k)(x+k-c)=0."
+  v2:
+    question: "Find the difference between the larger and smaller roots of $(x-6)(x+6)=9x-54$."
+    answer: "3"
+    reference: "Factor (x-k)(x+k-c)=0."
+'395':
+  v1:
+    question: "A dog is tied at (6,8) to a 13-foot rope. The plane is unobstructed. Find its greatest distance from the origin."
+    answer: "23"
+    reference: "Triangle inequality is attained along the ray from the origin through the post."
+  v2:
+    question: "A dog is tied at (-5,12) to a 2-foot rope. The plane is unobstructed. Find its greatest distance from the origin."
+    answer: "15"
+    reference: "Triangle inequality is attained along the ray from the origin through the post."
+'402':
+  v1:
+    question: "Draw twice, with replacement, from balls numbered 1 through 6. Find the probability that the product is even and greater than 15."
+    answer: "\\frac{5}{18}"
+    reference: "Count admissible ordered pairs with the sampling rule."
+  v2:
+    question: "Draw twice, without replacement, from balls numbered 1 through 6. Find the probability that the product is even and greater than 15."
+    answer: "\\frac{4}{15}"
+    reference: "Count admissible ordered pairs with the sampling rule."
+'407':
+  v1:
+    question: "Janice bought 12 items at 30 cents, 200 cents or 300 cents each, spending exactly 1580 cents. How many 30-cent items did she buy?"
+    answer: "6"
+    reference: "Enumerate nonnegative integer counts with the quantity and price equations."
+  v2:
+    question: "Janice bought 18 items at 30 cents, 200 cents or 300 cents each, spending exactly 2540 cents. How many 30-cent items did she buy?"
+    answer: "8"
+    reference: "Enumerate nonnegative integer counts with the quantity and price equations."
+'414':
+  v1:
+    question: "If $3p+4q=1$ and $4p+3q=6$, find $q$."
+    answer: "-2"
+    reference: "Unique solutions (3,-2) and (2,1) by elimination."
+  v2:
+    question: "If $2p+5q=9$ and $7p+3q=17$, find $q$."
+    answer: "1"
+    reference: "Unique solutions (3,-2) and (2,1) by elimination."
+'428':
+  v1:
+    question: "Let $G(x)=(x-2)^2/2-2$. Find $G(G(G(2)))$."
+    answer: "6"
+    reference: "Iterate the quadratic on the specified integer orbit."
+  v2:
+    question: "Let $G(x)=(x-1)^2-1$. Starting at $x=1$, what value results after four applications of $G$?"
+    answer: "3"
+    reference: "Iterate the quadratic on the specified integer orbit."
+'429':
+  v1:
+    question: "Point P is uniform inside the right triangle with vertices A=(0,4), B=(0,0), C=(6,0). Find the probability that area PBC is less than 1/3 of area ABC."
+    answer: "\\frac{5}{9}"
+    reference: "The complementary triangle has scale 1-t and area ratio (1-t)^2."
+  v2:
+    question: "Point P is uniform inside the right triangle with vertices A=(0,5), B=(0,0), C=(10,0). Find the probability that area PBC is less than 2/3 of area ABC."
+    answer: "\\frac{8}{9}"
+    reference: "The complementary triangle has scale 1-t and area ratio (1-t)^2."
+'437':
+  v1:
+    question: "Find the lateral surface area of a right circular conical frustum of height 8, with base radii 2 and 8."
+    answer: "100\\pi"
+    reference: "Slant length sqrt(h^2+(R-r)^2); area pi*(R+r)*slant."
+  v2:
+    question: "Find the lateral surface area of a right circular conical frustum of height 12, with base radii 2 and 7."
+    answer: "117\\pi"
+    reference: "Slant length sqrt(h^2+(R-r)^2); area pi*(R+r)*slant."
+'444':
+  v1:
+    question: "Using A,B,C,D,E, with B,C,D consonants, count 5-letter words containing at least one consonant. Letters may repeat."
+    answer: "3093"
+    reference: "Subtract all-vowel words using the corresponding sample space."
+  v2:
+    question: "Using A,B,C,D,E, with B,C,D consonants, count 4-letter words containing at least one consonant. All letters must be distinct."
+    answer: "120"
+    reference: "Subtract all-vowel words using the corresponding sample space."
+'445':
+  v1:
+    question: "Write $2x^2-12x+7=a(x-h)^2+k$. Find $a+h+k$."
+    answer: "-6"
+    reference: "Use h=-b/(2a), k=c-a*h^2."
+  v2:
+    question: "Write $-3x^2+12x-5=a(x-h)^2+k$. Find $a+h+k$."
+    answer: "6"
+    reference: "Use h=-b/(2a), k=c-a*h^2."
+'462':
+  v1:
+    question: "Let (x,y) be the intersection of the segment from (10,8) to (4,2) and its perpendicular bisector. Find 2x-4y."
+    answer: "-6"
+    reference: "Use the midpoint coordinates."
+  v2:
+    question: "Let (x,y) be the intersection of the segment from (14,9) to (2,3) and its perpendicular bisector. Find 2x-4y."
+    answer: "-8"
+    reference: "Use the midpoint coordinates."
+'466':
+  v1:
+    question: "Choose two distinct integers uniformly from 1 through 16. What is the probability that both are prime?"
+    answer: "\\frac{1}{8}"
+    reference: "Count two-prime subsets among all two-element subsets."
+  v2:
+    question: "Choose two distinct integers uniformly from 1 through 24. What is the probability that both are prime?"
+    answer: "\\frac{3}{23}"
+    reference: "Count two-prime subsets among all two-element subsets."
+'467':
+  v1:
+    question: "Choose 3 people uniformly from 6 men and 4 women. What is the probability that at least one woman is selected?"
+    answer: "\\frac{5}{6}"
+    reference: "Take the complement of the all-men event."
+  v2:
+    question: "Choose 4 people uniformly from 8 men and 4 women. What is the probability that at least one woman is selected?"
+    answer: "\\frac{85}{99}"
+    reference: "Take the complement of the all-men event."

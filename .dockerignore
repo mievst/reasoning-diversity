@@ -5,6 +5,10 @@
 .ruff_cache
 .ipynb_checkpoints
 .env
+.env.*
+docs/*.docx
+verifier-grounded-diversity-experiments
+AGENTS.md
 data
 checkpoints
 experiments

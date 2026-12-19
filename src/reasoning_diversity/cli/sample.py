@@ -1,7 +1,7 @@
 """Шаг 1 (GPU): сгенерировать сэмплы и проверить ответы → samples.jsonl (+ greedy.jsonl).
 
 Примеры:
-    uv run rd-sample                                        # дефолты из configs/sample.yaml
+    uv run rd-sample                                        # дефолты из configs/stage/sample.yaml
     uv run rd-sample model=qwen2.5_math_1.5b benchmark.limit=20 sampling.n=8
     uv run rd-sample model=qwen2.5_math_1.5b greedy=enabled      # + жадный проход для Potential@k
     uv run rd-sample experiment=dapo_debug                  # sweep по моделям из эксперимента
@@ -27,8 +27,9 @@ from omegaconf import DictConfig, OmegaConf
 
 from reasoning_diversity.cli import CONFIG_DIR
 from reasoning_diversity.records import Problem, complete_problem_ids, read_jsonl, write_jsonl
+from reasoning_diversity.sampling.engine import SamplingConfig
+from reasoning_diversity.sampling.weights import model_weights
 from reasoning_diversity.utils import git_commit
-from reasoning_diversity.weights import model_weights
 
 log = logging.getLogger(__name__)
 
@@ -54,9 +55,19 @@ def run_meta(cfg: DictConfig, num_problems: int) -> dict:
     }
 
 
+def _read_meta(meta_path: Path) -> dict:
+    """Прочитать метаданные, в том числе прогоны до переноса SamplingConfig."""
+    saved = json.loads(meta_path.read_text(encoding="utf-8"))
+    for key in ("sampling", "greedy"):
+        options = saved.get(key)
+        if options and options.get("_target_") == "reasoning_diversity.engine.SamplingConfig":
+            options["_target_"] = f"{SamplingConfig.__module__}.{SamplingConfig.__name__}"
+    return saved
+
+
 def changed_keys(meta_path: Path, meta: dict) -> list[str]:
     """Какие параметры прогона в сохранённом файле отличаются от текущих."""
-    saved = json.loads(meta_path.read_text(encoding="utf-8"))
+    saved = _read_meta(meta_path)
     return [key for key in RUN_KEYS if saved.get(key) != meta[key]]
 
 
@@ -78,7 +89,7 @@ def extendable(out_dir: Path, meta: dict) -> Path | None:
         path = out_dir / name
         if not path.exists():
             continue
-        saved = json.loads(path.read_text(encoding="utf-8"))
+        saved = _read_meta(path)
         changed = changed_keys(path, meta)
         ok = bool(changed) and all(
             key in ("sampling", "greedy") and longer_only(saved.get(key), meta[key])
@@ -198,7 +209,7 @@ def run_pass(
     partial.replace(path)
 
 
-@hydra.main(version_base="1.3", config_path=CONFIG_DIR, config_name="sample")
+@hydra.main(version_base="1.3", config_path=CONFIG_DIR, config_name="stage/sample")
 def main(cfg: DictConfig) -> None:
     """Сгенерировать сэмплы по конфигу."""
     out_dir = Path(HydraConfig.get().runtime.output_dir)

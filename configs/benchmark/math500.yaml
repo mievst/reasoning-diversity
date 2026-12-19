@@ -1,4 +1,4 @@
-_target_: reasoning_diversity.benchmarks.HFBenchmark
+_target_: reasoning_diversity.sampling.benchmarks.HFBenchmark
 name: math500
 path: HuggingFaceH4/MATH-500
 split: test

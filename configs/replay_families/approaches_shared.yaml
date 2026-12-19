@@ -1,0 +1,117 @@
+# Общие задачи 4B и 9B после задачи 123. Для каждого условия задан точный эталон.
+'134':
+  simple:
+    question: >-
+      Jack, Jill, and John take turns drawing from a standard 52-card deck in that order,
+      replacing each card. The game ends at the first red card. What is the probability
+      that Jill draws that card?
+    answer: '\frac{2}{7}'
+  hard:
+    # Без возвращения вероятность меняется после каждого хода.
+    question: >-
+      A uniformly shuffled deck of 12 cards contains exactly 3 spades. Jack, Jill, and John
+      draw the top card in that order and repeat until the first spade is drawn. Cards are
+      not replaced. What is the probability that Jill draws the first spade?
+    answer: '\frac{18}{55}'
+'219':
+  simple:
+    question: >-
+      In triangle ABC, AB = AC = 200 and BC = 112. A circle P of radius 32 lies inside
+      the triangle and is tangent to AC and BC. A circle Q lies inside the triangle,
+      is tangent to AB and BC, and is externally tangent to P. The radius of Q is
+      m - n sqrt(k), where m, n, and k are positive integers and k is square-free.
+      Find m + nk.
+    answer: '508'
+  hard:
+    # Стороны при основании дают разные углы и разные множители у радиусов.
+    question: >-
+      In triangle ABC, AB = 141/5, AC = 188/5, and BC = 47. A circle P of radius 9 lies
+      inside the triangle and is tangent to AC and BC. A circle Q lies inside the triangle,
+      is tangent to AB and BC, and is externally tangent to P. Find the radius of Q.
+    answer: '4'
+'260':
+  simple:
+    question: 'Evaluate $\sum_{m=1}^{\infty}\sum_{n=1}^{\infty}\frac{1}{mn(m+n+2)}$.'
+    answer: '\frac{7}{4}'
+  hard:
+    # Треугольная область вместо произведения независимых диапазонов.
+    question: >-
+      Evaluate $\sum_{m,n\geq 1,\;m+n\leq 6} \frac{1}{mn(m+n+1)}$,
+      where m and n are positive integers.
+    answer: '\frac{71}{70}'
+'282':
+  simple:
+    question: >-
+      Let $f:\mathbb{R}\to\mathbb{R}$ satisfy
+      $f(f(x)-y)=f(x)+f(f(y)-f(-x))+x$ for all real x and y.
+      Let n be the number of possible values of $f(6)$ and s their sum. Find $n s$.
+    answer: '-6'
+  hard:
+    # По модулю 4 появляется второе решение с f(0) = 2.
+    question: >-
+      How many functions $f:\mathbb{Z}/4\mathbb{Z}\to\mathbb{Z}/4\mathbb{Z}$ satisfy
+      $f(f(x)-y)=f(x)+f(f(y)-f(-x))+x$ for all residues x and y?
+      All arithmetic is modulo 4.
+    answer: '2'
+'297':
+  simple:
+    question: >-
+      Let $f:\mathbb{R}\to\mathbb{R}$ satisfy $f(x+f(y))=x+y+4$ for all real x and y.
+      What is $f(3)$?
+    answer: '5'
+  hard:
+    # Равенство 2f(0) = 0 допускает два значения в новом кольце.
+    question: >-
+      How many functions $f:\mathbb{Z}/4\mathbb{Z}\to\mathbb{Z}/4\mathbb{Z}$ satisfy
+      $f(x+f(y))=x+y$ for all residues x and y? All arithmetic is modulo 4.
+    answer: '2'
+'399':
+  simple:
+    question: How many positive four-digit integers contain at least one digit 3 and no digit 5?
+    answer: '2248'
+  hard:
+    # Делимость связывает позиции цифр, которые раньше считались независимо.
+    question: >-
+      How many positive three-digit multiples of 11 contain at least one digit 3 and
+      no digit 5?
+    answer: '17'
+'408':
+  simple:
+    question: >-
+      The line $x+y=b$ is the perpendicular bisector of the segment joining
+      $(-2,1)$ and $(4,7)$. Find b.
+    answer: '5'
+  hard:
+    # Середина отрезка больше не лежит на искомой прямой.
+    question: >-
+      Let P = (0,3) and Q = (6,9). The locus of points X = (x,y) with
+      $|X-P|^2-|X-Q|^2=24$ is a line of the form $x+y=b$. Find b.
+    answer: '11'
+'442':
+  simple:
+    question: >-
+      A paperboy can deliver to any subset of 12 houses in a straight line.
+      How many delivery patterns avoid missing three consecutive houses?
+    answer: '1705'
+  hard:
+    # Начало и конец строки теперь соседствуют.
+    question: >-
+      Ten houses at fixed, distinct addresses lie on a circular street. A paperboy can
+      deliver to any subset of them. How many delivery patterns avoid missing three
+      consecutive houses, counting triples across the end of the street's numbering?
+      Patterns at different addresses count separately.
+    answer: '443'
+'454':
+  simple:
+    question: >-
+      A parabola $y=ax^2+bx+c$ has vertex (1,-9) and passes through (3,7).
+      Its roots are m and n with m > n. Find m - n.
+    answer: '3'
+  hard:
+    # У двух ветвей разные масштабы, поэтому корни не симметричны.
+    question: >-
+      A curve is given by $y=a(x-2)^2-4$ when $x\leq 2$ and
+      $y=b(x-2)^2-4$ when $x\geq 2$. Its left branch passes through (0,12)
+      and its right branch passes through (4,32). Its zeros are m and n with m > n.
+      Find m - n.
+    answer: '\frac{5}{3}'

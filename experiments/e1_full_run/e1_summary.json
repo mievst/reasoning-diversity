@@ -1,0 +1,294 @@
+{
+  "panel_pairs": 56,
+  "panel_tasks": 56,
+  "excluded": {
+    "missing_rpd_steps": 2,
+    "pilot": 20
+  },
+  "rpd_encoder": "google/embeddinggemma-2",
+  "bootstrap_repetitions": 10000,
+  "bootstrap_seed": 0,
+  "by_basis": {
+    "answer_only": {
+      "tasks": 53,
+      "pairs": 53,
+      "higher_equal_lower": [
+        5,
+        12,
+        36
+      ],
+      "vgrd": {
+        "mean": 0.5778301886792453,
+        "ci95": [
+          0.49056603773584906,
+          0.6627358490566038
+        ]
+      },
+      "rpd": {
+        "mean": 0.8867924528301887,
+        "ci95": [
+          0.8254716981132075,
+          0.9386792452830188
+        ]
+      },
+      "vgrd_minus_rpd": {
+        "mean": -0.3089622641509434,
+        "ci95": [
+          -0.41037735849056606,
+          -0.20518867924528306
+        ]
+      }
+    },
+    "reported_applied": {
+      "tasks": 53,
+      "pairs": 53,
+      "higher_equal_lower": [
+        3,
+        9,
+        41
+      ],
+      "vgrd": {
+        "mean": 0.5283018867924528,
+        "ci95": [
+          0.4693396226415094,
+          0.5872641509433962
+        ]
+      },
+      "rpd": {
+        "mean": 0.8867924528301887,
+        "ci95": [
+          0.8254716981132075,
+          0.9386792452830188
+        ]
+      },
+      "vgrd_minus_rpd": {
+        "mean": -0.3584905660377358,
+        "ci95": [
+          -0.4316037735849057,
+          -0.28301886792452835
+        ]
+      }
+    },
+    "verified_steps": {
+      "tasks": 3,
+      "pairs": 3,
+      "higher_equal_lower": [
+        0,
+        1,
+        2
+      ],
+      "vgrd": {
+        "mean": 0.6666666666666666,
+        "ci95": [
+          0.5,
+          1.0
+        ]
+      },
+      "rpd": {
+        "mean": 0.9166666666666666,
+        "ci95": [
+          0.75,
+          1.0
+        ]
+      },
+      "vgrd_minus_rpd": {
+        "mean": -0.25,
+        "ci95": [
+          -0.5,
+          0.0
+        ]
+      }
+    }
+  },
+  "panel_groups_with_step_checks": [
+    "389",
+    "414",
+    "445"
+  ],
+  "incomplete_vgrd": [
+    "qwen3.5_4b:135",
+    "qwen3.5_4b:296",
+    "qwen3.5_9b:60"
+  ],
+  "controls": [
+    {
+      "group": "123",
+      "plan": "enumeration",
+      "variant": "even",
+      "expected": "verified_success",
+      "attempts": 4,
+      "correct": 4,
+      "verification": {
+        "correct_without_verified_step": 4
+      },
+      "finish_reason": {
+        "stop": 4
+      }
+    },
+    {
+      "group": "123",
+      "plan": "enumeration",
+      "variant": "odd",
+      "expected": "verified_success",
+      "attempts": 4,
+      "correct": 4,
+      "verification": {
+        "correct_without_verified_step": 4
+      },
+      "finish_reason": {
+        "stop": 4
+      }
+    },
+    {
+      "group": "123",
+      "plan": "parity",
+      "variant": "even",
+      "expected": "verified_success",
+      "attempts": 4,
+      "correct": 4,
+      "verification": {
+        "correct_without_verified_step": 4
+      },
+      "finish_reason": {
+        "stop": 4
+      }
+    },
+    {
+      "group": "123",
+      "plan": "parity",
+      "variant": "odd",
+      "expected": "verified_inapplicable",
+      "attempts": 4,
+      "correct": 0,
+      "verification": {
+        "unverified": 4
+      },
+      "finish_reason": {
+        "stop": 4
+      }
+    },
+    {
+      "group": "123",
+      "plan": "none",
+      "variant": "even",
+      "expected": null,
+      "attempts": 4,
+      "correct": 4,
+      "verification": {
+        "none": 4
+      },
+      "finish_reason": {
+        "stop": 4
+      }
+    },
+    {
+      "group": "123",
+      "plan": "none",
+      "variant": "odd",
+      "expected": null,
+      "attempts": 4,
+      "correct": 4,
+      "verification": {
+        "none": 4
+      },
+      "finish_reason": {
+        "stop": 4
+      }
+    },
+    {
+      "group": "454",
+      "plan": "branches",
+      "variant": "symmetric",
+      "expected": "verified_success",
+      "attempts": 4,
+      "correct": 4,
+      "verification": {
+        "correct_without_verified_step": 4
+      },
+      "finish_reason": {
+        "stop": 4
+      }
+    },
+    {
+      "group": "454",
+      "plan": "branches",
+      "variant": "asymmetric",
+      "expected": "verified_success",
+      "attempts": 4,
+      "correct": 4,
+      "verification": {
+        "correct_without_verified_step": 4
+      },
+      "finish_reason": {
+        "stop": 4
+      }
+    },
+    {
+      "group": "454",
+      "plan": "common",
+      "variant": "symmetric",
+      "expected": "verified_success",
+      "attempts": 4,
+      "correct": 4,
+      "verification": {
+        "correct_without_verified_step": 4
+      },
+      "finish_reason": {
+        "stop": 4
+      }
+    },
+    {
+      "group": "454",
+      "plan": "common",
+      "variant": "asymmetric",
+      "expected": "verified_inapplicable",
+      "attempts": 4,
+      "correct": 1,
+      "verification": {
+        "correct_without_verified_step": 1,
+        "unverified": 3
+      },
+      "finish_reason": {
+        "stop": 4
+      }
+    },
+    {
+      "group": "454",
+      "plan": "none",
+      "variant": "symmetric",
+      "expected": null,
+      "attempts": 4,
+      "correct": 3,
+      "verification": {
+        "none": 4
+      },
+      "finish_reason": {
+        "stop": 3,
+        "length": 1
+      }
+    },
+    {
+      "group": "454",
+      "plan": "none",
+      "variant": "asymmetric",
+      "expected": null,
+      "attempts": 4,
+      "correct": 3,
+      "verification": {
+        "none": 4
+      },
+      "finish_reason": {
+        "stop": 3,
+        "length": 1
+      }
+    }
+  ],
+  "reader": {
+    "attempts": 1752,
+    "diagnostics": {
+      "stop/True": 1735,
+      "stop/False": 7,
+      "length/False": 10
+    }
+  }
+}

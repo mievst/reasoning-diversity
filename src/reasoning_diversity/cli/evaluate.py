@@ -23,8 +23,8 @@ import hydra
 from hydra.utils import instantiate
 from omegaconf import DictConfig
 
+from reasoning_diversity.analysis.evaluation import Evaluator
 from reasoning_diversity.cli import CONFIG_DIR
-from reasoning_diversity.evaluation import Evaluator
 from reasoning_diversity.grading import MathVerifyGrader
 from reasoning_diversity.records import (
     ANNOTATIONS,
@@ -78,7 +78,7 @@ def evaluate_run(
     return summary
 
 
-@hydra.main(version_base="1.3", config_path=CONFIG_DIR, config_name="evaluate")
+@hydra.main(version_base="1.3", config_path=CONFIG_DIR, config_name="stage/evaluate")
 def main(cfg: DictConfig) -> None:
     """Посчитать метрики для прогона или всех прогонов внутри папки."""
     runs = sorted(p.parent for p in Path(cfg.run_dir).rglob("samples.jsonl"))

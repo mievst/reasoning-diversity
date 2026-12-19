@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from reasoning_diversity.analysis import PairedComparison, collect_runs, find_runs
+from reasoning_diversity.analysis.correlations import PairedComparison, collect_runs, find_runs
 
 
 def _run(root: Path, model: str, family: str, stage: str, problems: dict) -> Path:

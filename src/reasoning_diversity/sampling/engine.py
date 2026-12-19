@@ -6,7 +6,9 @@
 
 import zlib
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, cast
+
+from omegaconf import DictConfig, OmegaConf
 
 from reasoning_diversity.records import Completion, Problem, ProblemSamples
 
@@ -22,6 +24,7 @@ class SamplingConfig:
     max_new_tokens: int = 4096
     # 0 — только logprob сэмплированного токена (для оценки энтропии); None — не просить
     logprobs: int | None = 0
+    enable_thinking: bool = False
 
 
 class VLLMEngine:
@@ -35,7 +38,7 @@ class VLLMEngine:
         gpu_memory_utilization: float = 0.9,
         seed: int = 0,
         logprobs_mode: str = "processed_logprobs",
-        extra_args: dict[str, Any] | None = None,
+        extra_args: dict[str, Any] | DictConfig | None = None,
     ) -> None:
         """Загрузить модель.
 
@@ -53,6 +56,9 @@ class VLLMEngine:
                 экономит память на маленьких GPU, ``tensor_parallel_size`` — несколько GPU).
         """
         from vllm import LLM  # ty: ignore[unresolved-import]
+
+        if isinstance(extra_args, DictConfig):
+            extra_args = cast("dict[str, Any]", OmegaConf.to_container(extra_args, resolve=True))
 
         self.llm = LLM(
             model=model,
@@ -176,3 +182,38 @@ class VLLMEngine:
             conversations, self._params(sampling), chat_template_kwargs=chat_template_kwargs
         )
         return [output.outputs[0].text for output in outputs]
+
+    def chat_samples(
+        self,
+        prompts: list[str],
+        sampling: SamplingConfig,
+        *,
+        full_context: bool = False,
+        json_schema: dict | None = None,
+    ) -> list[list[Completion]]:
+        """Все независимые попытки на каждый промпт с причиной завершения."""
+        conversations = [[{"role": "user", "content": prompt}] for prompt in prompts]
+        # При max_tokens=None vLLM сам вычитает длину промпта из размера окна.
+        max_tokens = None if full_context else sampling.max_new_tokens
+        overrides: dict[str, Any] = {"max_tokens": max_tokens}
+        if json_schema is not None:
+            from vllm.sampling_params import StructuredOutputsParams  # ty: ignore[unresolved-import]
+
+            overrides["structured_outputs"] = StructuredOutputsParams(json=json_schema)
+        outputs = self.llm.chat(
+            conversations,
+            self._params(sampling, **overrides),
+            chat_template_kwargs={"enable_thinking": sampling.enable_thinking},
+        )
+        return [
+            [
+                Completion(
+                    text=sample.text,
+                    num_tokens=len(sample.token_ids),
+                    mean_nll=None,
+                    finish_reason=sample.finish_reason,
+                )
+                for sample in output.outputs
+            ]
+            for output in outputs
+        ]

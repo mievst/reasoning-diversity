@@ -1,0 +1,68 @@
+# @package _global_
+# Один reader, два эксперимента на одинаковых изменённых условиях.
+defaults:
+  - /stage/replay
+  - _self_
+
+mode: both
+audit: true
+include_original: false
+include_control: false
+full_context: true
+
+engine:
+  # vLLM учитывает промпт и ответ в одном окне.
+  max_model_len: 32768
+
+prompts:
+  plan: |-
+    Extract the method actually used in the worked solution. Do not solve the problem again.
+    Remove the final answer and incidental numerical calculations. Keep symbolic substitutions,
+    constraints, case splits, and other operations that are essential to this method.
+    For each essential operation, name the role of its variables and state what must be true
+    for the operation to preserve all solutions. Separate assumptions from operations.
+    Preserve the precise restriction the solution derives, how it derives it, and how it
+    uses it. Do not replace a concrete operation with a generic instruction.
+    Return up to five numbered steps. Mark essential operations as REQUIRED and their
+    assumptions as PRECONDITION. If there is no coherent method, return NO_COHERENT_PLAN.
+    Problem: {problem}
+    Worked solution: {solution}
+  replay: |-
+    Apply the given plan to the new problem. Use the new numerical values and recompute
+    any conditions the plan asks you to check. Preserve its required operations.
+    Before using a required substitution, case split, or reduction, check that it
+    preserves all admissible cases under the new statement. Explain this check briefly.
+    If a required operation is invalid, name the first invalid step and explain why,
+    giving a missed admissible case if possible. Stop instead of replacing the operation,
+    dropping it, or finding the answer by another method.
+    If the plan applies, solve using it and write the final answer in \boxed{{}}.
+    Finish with exactly one separate line from the following list, without Markdown:
+    STATUS: APPLIED
+    STATUS: INAPPLICABLE
+    STATUS: UNSURE
+
+    Plan: {plan}
+    New problem: {problem}
+
+manual_plans:
+  '123':
+    enumeration:
+      text: |-
+        Set up the equation for the number of notes of each denomination.
+        REQUIRED: Fix the number of highest-denomination notes and enumerate its feasible values.
+        For each fixed value, use the remaining amount to find all feasible counts of
+        middle-denomination notes yielding a nonnegative integer count of the lowest
+        denomination. Sum the counts over the fixed cases.
+      expected:
+        simple: applied
+        hard: applied
+    even_substitution:
+      text: |-
+        Let x, y, z be the numbers of lowest-, middle-, and highest-denomination notes.
+        PRECONDITION: The payment equation must force y to be even for every valid solution.
+        REQUIRED: Verify this parity constraint and substitute y = 2k, with k a nonnegative integer.
+        Divide the payment equation by two. Group k and z by their sum using their equal
+        coefficients in the reduced equation, then count the nonnegative pairs for each sum.
+      expected:
+        simple: applied
+        hard: inapplicable

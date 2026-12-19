@@ -1,0 +1,8 @@
+workflow:
+  formalize:
+    command: lean_extract
+    args:
+      - --config-name=stage/lean_extract
+      - run_dir=${run_dir}
+      - hydra.run.dir=${out_dir}
+      - dry_run=${dry_run}

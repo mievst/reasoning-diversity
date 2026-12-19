@@ -1,0 +1,60 @@
+# @package _global_
+# E1: проверенное вручную семейство для задачи Lee 123. Обе политики видят те же варианты.
+defaults:
+  - /model: qwen3_14b_fp8
+  - /grader: math_verify
+  - /replay_families@families: coins
+  - _self_
+
+run_dir: null
+dry_run: true
+seed: 0
+trials: 4
+mode: extracted
+audit: false
+include_original: true
+include_control: true
+full_context: false
+engine:
+  _target_: reasoning_diversity.sampling.engine.VLLMEngine
+  model: ${model.name_or_path}
+  dtype: ${model.dtype}
+  max_model_len: ${model.max_model_len}
+  gpu_memory_utilization: ${model.gpu_memory_utilization}
+  seed: ${seed}
+plan_sampling:
+  _target_: reasoning_diversity.sampling.engine.SamplingConfig
+  temperature: 0.0
+  max_new_tokens: 384
+  logprobs: null
+replay_sampling:
+  _target_: reasoning_diversity.sampling.engine.SamplingConfig
+  n: ${trials}
+  temperature: 1.0
+  max_new_tokens: 2048
+  logprobs: null
+  enable_thinking: false
+
+prompts:
+  plan: |-
+    Extract only the solution method from the worked solution below.
+    Remove problem-specific numbers, calculations, final answers, and unused hints.
+    Describe the executable strategy in at most five concise steps so another solver can follow it on a variant.
+    If the solution contains no coherent method, return NO_COHERENT_PLAN.
+    Problem: {problem}
+    Worked solution: {solution}
+  replay: |-
+    Follow this plan exactly: {plan}
+    If the plan does not apply, state INAPPLICABLE and explain briefly. Do not silently switch methods.
+    Problem: {problem}
+    Put the final answer in \boxed{{}}.
+  control: |-
+    Solve independently; no candidate plan is supplied.
+    Problem: {problem}
+    Put the final answer in \boxed{{}}.
+
+hydra:
+  run:
+    dir: experiments/${now:%Y-%m-%d_%H-%M-%S-%f}_e1
+  job:
+    chdir: false

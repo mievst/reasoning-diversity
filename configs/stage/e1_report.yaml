@@ -1,0 +1,8 @@
+# @package _global_
+defaults:
+  - /encoder@encoder: embeddinggemma2
+  - _self_
+
+exp_dir: ???
+seed: 0
+bootstrap_repetitions: 10000

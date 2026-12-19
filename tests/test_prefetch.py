@@ -1,5 +1,10 @@
 from reasoning_diversity.cli.prefetch import _linux_wheel, collect, experiment_models
-from reasoning_diversity.weights import ALLOW_PATTERNS, IGNORE_PATTERNS, model_weights, patterns
+from reasoning_diversity.sampling.weights import (
+    ALLOW_PATTERNS,
+    IGNORE_PATTERNS,
+    model_weights,
+    patterns,
+)
 
 
 def test_collect_reads_sweeps_and_extras():

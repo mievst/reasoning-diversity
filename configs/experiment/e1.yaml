@@ -1,0 +1,11 @@
+# Пилот на сохранённых решениях и парафразах approaches.
+
+workflow:
+  replay:
+    command: replay
+    args:
+      - --config-name=stage/replay_diagnostics
+      - run_dir=${run_dir}
+      - mode=${replay_mode}
+      - hydra.run.dir=${out_dir}
+      - dry_run=${dry_run}

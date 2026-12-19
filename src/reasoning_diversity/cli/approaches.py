@@ -23,15 +23,15 @@ import hydra
 from hydra.utils import instantiate
 from omegaconf import DictConfig
 
+from reasoning_diversity.analysis.paraphrases import evaluate
 from reasoning_diversity.cli import CONFIG_DIR
 from reasoning_diversity.cli.evaluate import load_run
-from reasoning_diversity.paraphrases import evaluate
 from reasoning_diversity.records import ANNOTATIONS, attach_annotations
 
 log = logging.getLogger(__name__)
 
 
-@hydra.main(version_base="1.3", config_path=CONFIG_DIR, config_name="approaches")
+@hydra.main(version_base="1.3", config_path=CONFIG_DIR, config_name="stage/approaches")
 def main(cfg: DictConfig) -> None:
     """Посчитать concordance для прогона или всех прогонов внутри папки."""
     runs = sorted(p.parent for p in Path(cfg.run_dir).rglob("samples.jsonl"))

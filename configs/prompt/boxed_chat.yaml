@@ -1,5 +1,5 @@
 # Инструкция в сообщении пользователя + chat template (R1-Distill, Instruct-модели)
-_target_: reasoning_diversity.prompts.PromptTemplate
+_target_: reasoning_diversity.sampling.prompts.PromptTemplate
 template: |-
   {question}
   Please reason step by step, and put your final answer within \boxed{{}}.

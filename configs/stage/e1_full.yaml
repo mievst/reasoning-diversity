@@ -1,0 +1,129 @@
+# @package _global_
+defaults:
+  - /stage/replay
+  - /replay_families@panel_families: e1_full
+  - _self_
+
+pilot_groups: ['123', '134', '219', '260', '282', '297', '399', '408', '442', '454']
+full_context: true
+engine:
+  max_model_len: 32768
+  extra_args:
+    structured_outputs_config:
+      reasoning_parser: qwen3
+      enable_in_reasoning: false
+plan_sampling:
+  max_new_tokens: 4096
+replay_sampling:
+  enable_thinking: true
+  temperature: 0.6
+  top_p: 0.95
+  top_k: 20
+
+prompts:
+  plan: |-
+    Extract only the method used in the worked solution. Keep essential operations and their
+    applicability conditions. Generalize specific numbers when the method permits it.
+    Preserve substitutions, equalities, restrictions, and case splits. Do not solve again.
+    Return at most five ordered steps with a name, operation, and condition; return no
+    steps if the worked solution contains no coherent method.
+    Original problem: {problem}
+    Worked solution: {solution}
+  replay: |-
+    Think through the new problem, then return only the structured result.
+    Follow the given plan in order. Return exactly one entry for each supplied id in order.
+    In work, show the actual calculation or counterexample rather than restating the plan.
+    If a required condition fails, report blocked at the first invalid step, mark all
+    remaining steps not_reached, and leave answer null. Do not switch to a different method.
+    If uncertain use unsure. When solved, give the answer as a LaTeX string without delimiters.
+    Preserve answer type: use an ordered pair for coordinates and a set for unordered roots.
+    Use empty evidence lists unless the following instruction asks for exact witnesses:
+    {evidence}
+
+    Plan: {plan}
+    New problem: {problem}
+  control: |-
+    Solve the problem independently. After thinking return a structured result with no plan
+    steps and the final mathematical answer as a LaTeX string.
+    Problem: {problem}
+
+panel_checks:
+  '389':
+    parameters: {v1: [4, 19], v2: [6, 9]}
+    plans:
+      '389/2':
+        method: vieta
+        evidence: Give one witness row [sum_of_roots, product_of_roots] from Vieta's formulas.
+      '389/3':
+        method: midpoint
+        evidence: Give one witness row [axis_of_symmetry, squared_half_gap_between_roots].
+  '414':
+    parameters: {v1: [3, 4, 1, 4, 3, 6], v2: [2, 5, 9, 7, 3, 17]}
+    plans:
+      '414/1':
+        method: substitution
+        evidence: >-
+          Give one witness row [equation_index, intercept, slope], with the equation index
+          1 or 2 and the expression p=intercept+slope*q used for substitution.
+      '414/0':
+        method: elimination
+        evidence: Give one witness row [m,n] for the linear combination m*eq1+n*eq2 used.
+  '445':
+    parameters: {v1: [2, -12, 7], v2: [-3, 12, -5]}
+    plans:
+      '445/3':
+        method: shift
+        evidence: >-
+          Give one witness row [h,linear_coefficient,constant] for the expression after
+          substituting x=y+h. Require the linear coefficient in y to vanish.
+      '445/2':
+        method: matching
+        evidence: Give one witness row [a,h,k] from matching coefficients of a(x-h)^2+k.
+
+controls:
+  '123':
+    variants:
+      even:
+        question: Count unordered payments of exactly 20 using unlimited 2, 5 and 10 notes.
+        answer: '6'
+        parameter: 10
+      odd:
+        question: Count unordered payments of exactly 20 using unlimited 2, 5 and 9 notes.
+        answer: '5'
+        parameter: 9
+    plans:
+      enumeration:
+        operation: Enumerate each count z of the highest denomination, then all valid x,y.
+        condition: All counts are nonnegative integers.
+        evidence: For the single step, give all complete [x,y,z] triples as lists of strings.
+        expected: {even: verified_success, odd: verified_success}
+      parity:
+        operation: Prove the number y of 5 notes is even, substitute y=2k, then enumerate.
+        condition: Every valid payment must have even y.
+        evidence: Give all [x,k,z] triples if applied. If blocked give one [x,y,z] with odd y.
+        expected: {even: verified_success, odd: verified_inapplicable}
+  '454':
+    variants:
+      symmetric:
+        question: >-
+          The piecewise function is a(x-2)^2-4 for x≤2, b(x-2)^2-4 for x≥2.
+          It passes through (0,12) and (4,12). Find the difference between its zeros.
+        answer: '2'
+        parameter: 4
+      asymmetric:
+        question: >-
+          The piecewise function is a(x-2)^2-4 for x≤2, b(x-2)^2-4 for x≥2.
+          It passes through (0,12) and (4,32). Find the difference between its zeros.
+        answer: '\frac{5}{3}'
+        parameter: 9
+    plans:
+      branches:
+        operation: Derive a and b; solve each branch separately and add the positive distances.
+        condition: Each branch intersects the horizontal axis.
+        evidence: Give one evidence row [d_left,d_right] using exact rational strings.
+        expected: {symmetric: verified_success, asymmetric: verified_success}
+      common:
+        operation: Derive a and b; use one common positive distance d to both roots and return 2d.
+        condition: Both branch equations must admit the same positive d.
+        evidence: Give one row [d] if applied, or [d_left,d_right] if blocked, as rational strings.
+        expected: {symmetric: verified_success, asymmetric: verified_inapplicable}

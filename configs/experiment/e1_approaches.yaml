@@ -1,0 +1,12 @@
+# Девять общих задач с готовыми парами 4B и 9B.
+workflow:
+  replay:
+    command: replay
+    args:
+      - --config-name=stage/replay_diagnostics
+      - replay_families@families=approaches_shared
+      - run_dir=${run_dir}
+      - mode=extracted
+      - replay_sampling.enable_thinking=true
+      - hydra.run.dir=${out_dir}
+      - dry_run=${dry_run}

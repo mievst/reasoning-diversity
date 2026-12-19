@@ -9,13 +9,12 @@ import pytest
 from hydra import compose, initialize_config_dir
 from hydra.utils import instantiate
 
-from reasoning_diversity.analysis import CorrelationAnalysis, correlate
+from reasoning_diversity.analysis.correlations import CorrelationAnalysis, correlate
+from reasoning_diversity.analysis.evaluation import Evaluator
+from reasoning_diversity.annotation.steps import StepExtractor
 from reasoning_diversity.cli import CONFIG_DIR
 from reasoning_diversity.cli.evaluate import evaluate_run
-from reasoning_diversity.engine import SamplingConfig
-from reasoning_diversity.evaluation import Evaluator
 from reasoning_diversity.grading import MathVerifyGrader
-from reasoning_diversity.prompts import PromptTemplate
 from reasoning_diversity.records import (
     Completion,
     Problem,
@@ -26,7 +25,8 @@ from reasoning_diversity.records import (
     write_jsonl,
     write_steps,
 )
-from reasoning_diversity.steps import StepExtractor
+from reasoning_diversity.sampling.engine import SamplingConfig
+from reasoning_diversity.sampling.prompts import PromptTemplate
 
 MODELS = sorted(p.stem for p in (Path(CONFIG_DIR) / "model").glob("*.yaml"))
 # Эксперименты DAPO: жадный проход и n >= 16 (approaches проверяется в test_approaches.py)
@@ -53,7 +53,7 @@ def records() -> list[ProblemSamples]:
 
 def _compose(name: str, overrides: list[str]):
     with initialize_config_dir(config_dir=CONFIG_DIR, version_base="1.3"):
-        return compose(name, overrides=overrides)
+        return compose(f"stage/{name}", overrides=overrides)
 
 
 def test_jsonl_roundtrip_with_steps_and_greedy(
@@ -193,7 +193,7 @@ def test_correlation_analysis(tmp_path: Path) -> None:
 
 
 def test_partial_correlation_removes_confounder() -> None:
-    from reasoning_diversity.analysis import correlate
+    from reasoning_diversity.analysis.correlations import correlate
 
     rng = np.random.default_rng(0)
     z = rng.normal(size=200)  # смешивающий фактор (например, доля обрезанных ответов)
@@ -220,6 +220,12 @@ def test_sample_skips_finished_run(tmp_path: Path) -> None:
 
     (tmp_path / "greedy.jsonl").write_text("")
     assert is_done(tmp_path, meta, files)
+
+    saved = json.loads((tmp_path / "meta.json").read_text())
+    for key in ("sampling", "greedy"):
+        saved[key]["_target_"] = "reasoning_diversity.engine.SamplingConfig"
+    (tmp_path / "meta.json").write_text(json.dumps(saved))
+    assert is_done(tmp_path, meta, files)  # переезд класса не требует повторного семплирования
 
     other = run_meta(_compose("sample", ["greedy=enabled", "sampling.n=4"]), num_problems=5)
     assert not is_done(tmp_path, other, files)  # другие параметры — перезапуск

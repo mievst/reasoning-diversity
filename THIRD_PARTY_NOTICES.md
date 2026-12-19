@@ -6,9 +6,9 @@
 - Статья: Ju et al., «Reasoning Path Divergence: A New Metric and Curation Strategy to
   Unlock LLM Diverse Thinking», arXiv 2510.26122 (CC BY 4.0)
 - Что взято:
-  - `src/reasoning_diversity/rpd_prompt.py` — промпт сведения решения к шагам,
+  - `src/reasoning_diversity/annotation/rpd_prompt.py` — промпт сведения решения к шагам,
     дословно из `04_generate_summary.py`;
-  - `src/reasoning_diversity/steps.py`, `src/reasoning_diversity/metrics/rpd.py` —
+  - `src/reasoning_diversity/annotation/steps.py`, `src/reasoning_diversity/metrics/rpd.py` —
     логика разбора ответа (`extract_boxed_json`), расстояния RPD
     (`calculate_rpd_distance`), оценки задачи и жадного отбора ответов переписаны
     по `utils.py`, `06_select_problems.py`, `07_select_answers.py`.
@@ -66,9 +66,9 @@ SOFTWARE.
 - Что взято:
   - данные `data/eval.jsonl` (задачи и планы подходов) — скачиваются при запуске с
     закреплённого коммита (`configs/benchmark/approaches.yaml`), в репозиторий не копируются;
-  - `src/reasoning_diversity/benchmarks.py` (`format_hint`) — указание решать по плану,
+  - `src/reasoning_diversity/sampling/benchmarks.py` (`format_hint`) — указание решать по плану,
     сокращённый пересказ системного промпта решателя из `filtering/check_feasible_plans.py`;
-  - `src/reasoning_diversity/approaches.py` — протокол concordance (разд. 4.2 статьи),
+  - `src/reasoning_diversity/analysis/approaches.py` — протокол concordance (разд. 4.2 статьи),
     реализован заново по тексту статьи.
 
 При публикации: цитировать статью и указать репозиторий авторов.

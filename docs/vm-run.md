@@ -5,8 +5,11 @@
 ## 1. Скопировать проект
 
 ```bash
-tar --exclude=.venv --exclude=experiments -czf - . | ssh <вм> "mkdir -p rd && tar xzf - -C rd"
+git archive --format=tar.gz HEAD | ssh <вм> "mkdir -p rd && tar xzf - -C rd"
 ```
+
+В архив попадут только файлы последнего коммита. Доступ к моделям настройте
+на самой ВМ. Для E1 отдельно нужны локальные сэмплы и разметка.
 
 ## 2. Собрать контейнер
 

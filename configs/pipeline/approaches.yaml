@@ -1,0 +1,24 @@
+sample:
+  command: sample
+  args: ['experiment=${name}', 'hydra.sweep.dir=${work_dir}']
+annotate:
+  command: steps
+  args: ['run_dir=${work_dir}', annotate=all]
+concordance:
+  command: approaches
+  args: ['run_dir=${work_dir}']
+paraphrase:
+  command: steps
+  args:
+    - run_dir=${work_dir}
+    - annotate=all
+    - paraphrase.enabled=true
+    - hydra.output_subdir=.hydra_paraphrase
+    - hydra.job.name=paraphrase
+paraphrase_metrics:
+  command: approaches
+  args:
+    - run_dir=${work_dir}
+    - paraphrase=true
+    - hydra.output_subdir=.hydra_paraphrase_metrics
+    - hydra.job.name=paraphrase_metrics

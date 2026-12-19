@@ -1,13 +1,14 @@
+# @package _global_
 # Шаг 1.5 (GPU): разметка сэмплов через LLM. Одна модель на все разметки:
 #   steps — шаги решения для RPD → steps.jsonl;
 #   code  — перевод решения в Python → code.jsonl (кодовые меры, H1).
 # Только одна разметка: '~annotators.code' или '~annotators.steps'.
 defaults:
-  - model: qwen3_14b_fp8   # полные bf16-веса: model=qwen3_14b
-  - annotator@annotators.steps: rpd_steps
-  - annotator@annotators.code: code
-  - annotate: lite   # сколько сэмплов размечено для metrics=llm; annotate=full — 16
-  - code_protocol: baseline
+  - /model: qwen3_14b_fp8   # полные bf16-веса: model=qwen3_14b
+  - /annotator@annotators.steps: rpd_steps
+  - /annotator@annotators.code: code
+  - /annotate: lite   # сколько сэмплов размечено для metrics=llm; annotate=full — 16
+  - /code_protocol: baseline
   - _self_
 
 run_dir: ???
@@ -16,14 +17,14 @@ paraphrase:
   enabled: false
   pairs: 40
   sampling:
-    _target_: reasoning_diversity.engine.SamplingConfig
+    _target_: reasoning_diversity.sampling.engine.SamplingConfig
     n: 1
     temperature: 0.3
     max_new_tokens: 8192
     logprobs: null
 
 engine:
-  _target_: reasoning_diversity.engine.VLLMEngine
+  _target_: reasoning_diversity.sampling.engine.VLLMEngine
   model: ${model.name_or_path}
   dtype: ${model.dtype}
   max_model_len: ${model.max_model_len}

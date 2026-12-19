@@ -3,20 +3,26 @@
 import json
 import random
 from collections import defaultdict
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-from reasoning_diversity.approaches import Concordance, _bootstrap_ci
-from reasoning_diversity.engine import SamplingConfig, VLLMEngine
-from reasoning_diversity.evaluation import encoder_of
+from reasoning_diversity.analysis.approaches import Concordance, _bootstrap_ci
+from reasoning_diversity.analysis.evaluation import encoder_of
+from reasoning_diversity.annotation.steps import Annotator
 from reasoning_diversity.grading import last_boxed
 from reasoning_diversity.metrics.base import ProblemMetric
 from reasoning_diversity.metrics.embedding import release_models
-from reasoning_diversity.records import Completion, Problem, ProblemSamples
-from reasoning_diversity.steps import Annotator
+from reasoning_diversity.records import (
+    Completion,
+    Problem,
+    ProblemSamples,
+    read_paraphrase_pairs,
+    resolve_paraphrase_pair,
+)
+from reasoning_diversity.sampling.engine import SamplingConfig, VLLMEngine
 
 PROMPT = """Rewrite the following math solution as a paraphrase. Change the wording and
 presentation and, where safe, rename intermediate variables. Preserve the mathematical
@@ -136,12 +142,12 @@ def evaluate(
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Сравнить расстояния внутри метода и между методами на тех же задачах."""
     lookup = {record.problem.id: record for record in records}
-    rows = _read_pairs(path)
+    rows = read_paraphrase_pairs(path)
     included = []
     for row in rows:
         if row.get("exclude"):
             continue
-        originals, variants = _resolve_pair(row, lookup)
+        originals, variants = resolve_paraphrase_pair(row, lookup)
         a, b = (record.completions[0] for record in originals)
         ap, bp = (record.completions[0] if record else None for record in variants)
         included.append((originals[0].problem, a, b, ap, bp))
@@ -188,27 +194,6 @@ def evaluate(
     return pd.DataFrame(details), pd.DataFrame(summary)
 
 
-def _read_pairs(path: Path) -> list[dict]:
-    with path.open(encoding="utf-8") as f:
-        return [json.loads(line) for line in f]
-
-
-def _resolve_pair(
-    row: dict, lookup: dict[str, ProblemSamples]
-) -> tuple[list[ProblemSamples], list[ProblemSamples | None]]:
-    originals, variants = [], []
-    for ref in row["solutions"]:
-        record = lookup[ref["problem_id"]]
-        completion = record.completions[ref["index"]]
-        completion = replace(completion, code=ref.get("original_code", completion.code))
-        originals.append(ProblemSamples(record.problem, [completion]))
-        variant = ref["variant"]
-        variants.append(
-            ProblemSamples(record.problem, [Completion(**variant)]) if variant else None
-        )
-    return originals, variants
-
-
 def reannotate_code(
     source: Path,
     destination: Path,
@@ -217,9 +202,9 @@ def reannotate_code(
     annotator: Annotator,
 ) -> None:
     """Перевести оригиналы и их готовые парафразы для точно тех же пар."""
-    rows = _read_pairs(source)
+    rows = read_paraphrase_pairs(source)
     lookup = {record.problem.id: record for record in records}
-    resolved = [_resolve_pair(row, lookup) for row in rows]
+    resolved = [resolve_paraphrase_pair(row, lookup) for row in rows]
     pending = [record for pair in resolved for side in pair for record in side if record]
     if pending:
         annotator.annotate(engine, pending)

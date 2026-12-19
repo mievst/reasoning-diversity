@@ -1,0 +1,7 @@
+'123':
+  simple:
+    question: How many ways can John pay exactly 20 dollars with an unlimited supply of 2, 5, and 10 dollar notes?
+    answer: '6'
+  hard:
+    question: How many ways can John pay exactly 20 dollars with an unlimited supply of 2, 5, and 9 dollar notes?
+    answer: '5'

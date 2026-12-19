@@ -1,4 +1,4 @@
-_target_: reasoning_diversity.benchmarks.HFBenchmark
+_target_: reasoning_diversity.sampling.benchmarks.HFBenchmark
 name: aime24
 path: HuggingFaceH4/aime_2024
 split: train

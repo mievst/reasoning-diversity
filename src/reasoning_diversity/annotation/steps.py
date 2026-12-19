@@ -1,7 +1,7 @@
 """Разметка сэмплов через LLM (rd-steps): общий проход и сведение решения к шагам для RPD.
 
 ``Annotator`` — одна разметка: промпт по сэмплу, разбор ответа, поле ``Completion`` и файл.
-Разметки одного запуска делят одну модель (``configs/steps.yaml``). Вторая разметка —
+Разметки одного запуска делят одну модель (``configs/stage/steps.yaml``). Вторая разметка —
 перевод решения в код (``code_translation.py``).
 
 StepExtractor повторяет протокол авторов Reasoning Path Divergence (04_generate_summary.py):
@@ -17,9 +17,9 @@ import logging
 from abc import ABC, abstractmethod
 from typing import Any, ClassVar
 
-from reasoning_diversity.engine import SamplingConfig, VLLMEngine
+from reasoning_diversity.annotation.rpd_prompt import RPD_SUMMARY_PROMPT
 from reasoning_diversity.records import ANNOTATIONS, Completion, ProblemSamples
-from reasoning_diversity.rpd_prompt import RPD_SUMMARY_PROMPT
+from reasoning_diversity.sampling.engine import SamplingConfig, VLLMEngine
 
 log = logging.getLogger(__name__)
 

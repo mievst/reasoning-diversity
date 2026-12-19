@@ -24,10 +24,10 @@ from typing import Any
 
 from math_verify import parse, verify
 
-from reasoning_diversity.engine import SamplingConfig, VLLMEngine
+from reasoning_diversity.annotation.steps import Annotator
 from reasoning_diversity.grading import last_boxed
 from reasoning_diversity.records import Completion, ProblemSamples
-from reasoning_diversity.steps import Annotator
+from reasoning_diversity.sampling.engine import SamplingConfig, VLLMEngine
 
 log = logging.getLogger(__name__)
 

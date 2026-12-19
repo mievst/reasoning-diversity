@@ -10,14 +10,14 @@ from hydra import compose, initialize_config_dir
 from hydra.utils import instantiate
 
 from reasoning_diversity.cli import CONFIG_DIR
-from reasoning_diversity.engine import SamplingConfig, VLLMEngine
 from reasoning_diversity.grading import MathVerifyGrader
 from reasoning_diversity.records import Completion, Problem, ProblemSamples, read_jsonl, write_jsonl
+from reasoning_diversity.sampling.engine import SamplingConfig, VLLMEngine
 
 
 def _compose(overrides: list[str]):
     with initialize_config_dir(config_dir=CONFIG_DIR, version_base="1.3"):
-        return compose("sample", overrides=overrides)
+        return compose("stage/sample", overrides=overrides)
 
 
 def test_olmo3_base_prompt_matches_rl_zero() -> None:
@@ -58,6 +58,11 @@ def test_extendable_only_for_longer_limit(tmp_path: Path, name: str) -> None:
     assert extendable(tmp_path, _meta(2048)) is None  # лимит меньше — пересэмплировать
     assert extendable(tmp_path, _meta(8192, n=32)) is None  # другое ещё что-то — заново
     assert extendable(tmp_path / "нет", _meta(8192)) is None
+    saved = _meta(4096)
+    for key in ("sampling", "greedy"):
+        saved[key]["_target_"] = "reasoning_diversity.engine.SamplingConfig"
+    (tmp_path / name).write_text(json.dumps(saved))
+    assert extendable(tmp_path, _meta(8192)) == tmp_path / name
 
 
 class _ExtendEngine:

@@ -1,0 +1,13 @@
+workflow:
+  replay:
+    command: e1_replay
+    args:
+      - run_dir=${run_dir}
+      - hydra.run.dir=${out_dir}
+      - dry_run=${dry_run}
+  report:
+    command: e1_report
+    args:
+      - exp_dir=${out_dir}
+      - hydra.run.dir=${out_dir}
+      - hydra.output_subdir=.hydra_report

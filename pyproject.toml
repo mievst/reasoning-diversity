@@ -3,7 +3,7 @@ name = "reasoning-diversity"
 version = "0.1.0"
 description = "ШАД, ресерч-проект: разнообразие рассуждений LLM при обучении (SFT / RLVR)"
 authors = [
-    {name = "Evstifeev Mikhail", email = "mievstifieiev1999@gmail.com"}
+    {name = "Evstifeev Mikhail"}
 ]
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
@@ -27,6 +27,8 @@ rd-correlate = "reasoning_diversity.cli.correlate:main"
 rd-prefetch = "reasoning_diversity.cli.prefetch:main"
 rd-waves = "reasoning_diversity.cli.waves:main"
 rd-approaches = "reasoning_diversity.cli.approaches:main"
+rd-replay = "reasoning_diversity.cli.replay:main"
+rd-run = "reasoning_diversity.cli.run:main"
 
 # gpu: vLLM (только Linux — ставится в контейнере) и энкодер эмбеддингов.
 [dependency-groups]
@@ -73,7 +75,7 @@ ignore = ["RUF001", "RUF002", "RUF003"]
 "tests/*.py" = ["D"]
 "notebooks/*" = ["D", "E402"]
 # Промпт авторов RPD скопирован дословно — строки не переносим
-"src/reasoning_diversity/rpd_prompt.py" = ["E501"]
+"src/reasoning_diversity/annotation/rpd_prompt.py" = ["E501"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"

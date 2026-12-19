@@ -4,6 +4,8 @@
 #   uv run rd-sample experiment=dapo_debug
 #   uv run rd-evaluate run_dir=<sweep-папка> metrics=dapo ~metrics.embedding ~metrics.rpd
 #   uv run rd-correlate root=<sweep-папка>
+pipeline: dapo
+
 defaults:
   - override /sampling: dapo
   - override /greedy: enabled

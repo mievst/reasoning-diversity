@@ -1,12 +1,13 @@
+# @package _global_
 # Шаг 3: анализ набора прогонов (обычно sweep-папка эксперимента):
 #   analysis — корреляции разнообразия с pass@k / Potential@k;
 #   paired   — изменения метрик «до → после» внутри линий обучения.
 # root — папка или список папок (например, основной и long-sweep вместе; тогда задайте
 # hydra.run.dir — куда писать результаты).
 defaults:
-  - analysis: dapo
-  - paired: dapo
-  - annotate: lite   # сколько сэмплов размечено для metrics=llm; annotate=full — 16
+  - /analysis: dapo
+  - /paired: dapo
+  - /annotate: lite   # сколько сэмплов размечено для metrics=llm; annotate=full — 16
   - _self_
 
 root: ???

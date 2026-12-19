@@ -23,7 +23,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from reasoning_diversity.evaluation import available_artifacts, encoder_of
+from reasoning_diversity.analysis.evaluation import available_artifacts, encoder_of
 from reasoning_diversity.metrics.base import ProblemMetric
 from reasoning_diversity.metrics.embedding import release_models
 from reasoning_diversity.records import Completion, Problem, ProblemSamples

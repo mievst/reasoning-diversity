@@ -149,8 +149,8 @@ def test_cheap_metric_classes() -> None:
 
 
 def test_evaluator_loads_one_encoder_at_a_time(monkeypatch: pytest.MonkeyPatch) -> None:
-    from reasoning_diversity import evaluation
-    from reasoning_diversity.evaluation import Evaluator
+    from reasoning_diversity.analysis import evaluation
+    from reasoning_diversity.analysis.evaluation import Evaluator
     from reasoning_diversity.metrics.diversity import EmbeddingCosine
 
     loaded: list[str] = []

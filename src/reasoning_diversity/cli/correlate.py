@@ -20,7 +20,7 @@ from reasoning_diversity.cli import CONFIG_DIR
 log = logging.getLogger(__name__)
 
 
-@hydra.main(version_base="1.3", config_path=CONFIG_DIR, config_name="correlate")
+@hydra.main(version_base="1.3", config_path=CONFIG_DIR, config_name="stage/correlate")
 def main(cfg: DictConfig) -> None:
     """Посчитать корреляции и парные разницы, сохранить таблицы и графики."""
     out_dir = Path(HydraConfig.get().runtime.output_dir)

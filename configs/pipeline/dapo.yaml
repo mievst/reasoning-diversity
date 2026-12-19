@@ -1,0 +1,9 @@
+sample:
+  command: sample_wave
+  args: []
+evaluate:
+  command: evaluate
+  args: ['run_dir=${work_dir}', metrics=dapo, ~grader]
+correlate:
+  command: correlate
+  args: ['root=${work_dir}']

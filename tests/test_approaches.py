@@ -6,7 +6,7 @@ import pytest
 from hydra import compose, initialize_config_dir
 from hydra.utils import instantiate
 
-from reasoning_diversity.approaches import (
+from reasoning_diversity.analysis.approaches import (
     ApproachPool,
     CachedEncoder,
     Concordance,
@@ -14,11 +14,11 @@ from reasoning_diversity.approaches import (
     build_pools,
     draw_set,
 )
-from reasoning_diversity.benchmarks import ApproachBenchmark, format_hint
 from reasoning_diversity.cli import CONFIG_DIR
 from reasoning_diversity.metrics.base import ProblemMetric
 from reasoning_diversity.metrics.diversity import CodeAst, DivEqu, TokenEntropy
 from reasoning_diversity.records import Completion, Problem, ProblemSamples, read_jsonl, write_jsonl
+from reasoning_diversity.sampling.benchmarks import ApproachBenchmark, format_hint
 
 APPROACH = {"name": "Vieta", "core_idea": "use Vieta", "plan": ["write sums", "solve"]}
 
@@ -199,10 +199,10 @@ def test_cached_encoder() -> None:
 
 def test_approaches_configs_compose() -> None:
     with initialize_config_dir(config_dir=CONFIG_DIR, version_base="1.3"):
-        cfg = compose("approaches", overrides=["run_dir=x"])
+        cfg = compose("stage/approaches", overrides=["run_dir=x"])
         names = [m.name for m in instantiate(cfg.metrics).values()]
-        sample = compose("sample", overrides=["experiment=approaches", "model=qwen3.5_4b"])
-        reviewed = compose("steps", overrides=["run_dir=x", "code_protocol=reviewed"])
+        sample = compose("stage/sample", overrides=["experiment=approaches", "model=qwen3.5_4b"])
+        reviewed = compose("stage/steps", overrides=["run_dir=x", "code_protocol=reviewed"])
     assert {"div_equ_tex", "entropy", "rpd_score", "code_ast"} <= set(names)
     assert sample.benchmark.mode == "approach"
     assert sample.name == "approaches_plan_qwen3.5_4b"

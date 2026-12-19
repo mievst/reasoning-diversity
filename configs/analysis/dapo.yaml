@@ -1,4 +1,4 @@
-_target_: reasoning_diversity.analysis.CorrelationAnalysis
+_target_: reasoning_diversity.analysis.correlations.CorrelationAnalysis
 # Предикторы: как в статье (@16), по половине сэмплов (@32), только по дописанным
 x:
   - div_equ@16

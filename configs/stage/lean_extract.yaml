@@ -1,0 +1,25 @@
+# @package _global_
+defaults:
+  - /model: qwen3_14b_fp8
+  - _self_
+
+run_dir: null
+dry_run: true
+statements: configs/lean/approaches_pilot.yaml
+mathlib_dir: /opt/mathlib
+timeout_seconds: 180
+batch_size: 4
+engine:
+  _target_: reasoning_diversity.sampling.engine.VLLMEngine
+  model: ${model.name_or_path}
+  dtype: ${model.dtype}
+  max_model_len: 32768
+  gpu_memory_utilization: ${model.gpu_memory_utilization}
+  seed: 0
+sampling:
+  _target_: reasoning_diversity.sampling.engine.SamplingConfig
+  n: 1
+  temperature: 0.0
+  max_new_tokens: ${model.max_new_tokens}
+  logprobs: null
+  enable_thinking: true

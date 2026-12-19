@@ -1,18 +1,35 @@
 # Конфиги (Hydra)
 
-Каждый компонент пайплайна — класс с явными аргументами; его конфиг содержит `_target_`,
-и `hydra.utils.instantiate` собирает объект. Эксперимент — это yaml, код не меняется.
+Начинайте с [config.yaml](config.yaml). Команда `rd-run name=...` читает одноимённый файл
+в `experiment/` и запускает его этапы. Последовательности для
+[approaches](pipeline/approaches.yaml) и [волн DAPO](pipeline/dapo.yaml) лежат в `pipeline/`.
+Файлы в `stage/` задают параметры отдельных команд
+и подключают переиспользуемые компоненты из `model/`, `benchmark/`, `metrics/` и других групп.
+Компоненты с `_target_` собираются через `hydra.utils.instantiate`.
 
-## Шаги и корневые конфиги
+```bash
+uv run rd-run name=approaches                                    # показать этапы и команды
+uv run rd-run name=approaches dry_run=false                       # от сэмплов до теста парафразов
+uv run rd-run name=approaches 'stages=[concordance]' run_dir=experiments/<прогон> dry_run=false
+uv run rd-run name=dapo_wave1 out_dir=experiments/dapo_wave1 dry_run=false
+uv run rd-run name=e1 run_dir=experiments/<прогон_approaches> dry_run=false
+```
 
-| Шаг | Команда | Корневой конфиг | Что пишет в папку прогона |
+Для полного прогона `out_dir` задаёт папку результатов. `run_dir` указывает на
+существующие сэмплы. У E1 результаты по умолчанию записываются в отдельный прогон
+в `experiments/`. `replay_mode=manual` запускает проверку ручных планов без сэмплов.
+
+## Команды отдельных этапов
+
+| Шаг | Команда | Конфиг | Что пишет в папку прогона |
 |---|---|---|---|
-| Скачать модели и данные заранее | `uv run rd-prefetch [--dry-run]` | `experiment/`, `steps.yaml`, `encoder/`, `benchmark/` | кэш HF (`HF_HOME`) |
-| Семплирование (GPU) | `uv run rd-sample` | `sample.yaml` | `samples.jsonl`, `greedy.jsonl`, `meta.json` |
-| Разметка через LLM (GPU) | `uv run rd-steps run_dir=...` | `steps.yaml`, `annotator/` | `steps.jsonl`, `code.jsonl` |
-| Метрики | `uv run rd-evaluate run_dir=...` | `evaluate.yaml` | `per_problem.parquet`, `results.json` |
-| Анализ: корреляции и пары «до → после» | `uv run rd-correlate root=...` | `correlate.yaml` | `<root>/analysis/` |
-| Concordance мер на наборах с известным числом подходов | `uv run rd-approaches run_dir=...` | `approaches.yaml` | `concordance.csv`, `concordance_per_problem.parquet`, `concordance.json` |
+| Скачать модели и данные заранее | `uv run rd-prefetch [--dry-run]` | `experiment/`, `stage/steps.yaml`, каталоги компонентов | кэш HF (`HF_HOME`) |
+| Семплирование (GPU) | `uv run rd-sample` | `stage/sample.yaml` | `samples.jsonl`, `greedy.jsonl`, `meta.json` |
+| Разметка через LLM (GPU) | `uv run rd-steps run_dir=...` | `stage/steps.yaml` | `steps.jsonl`, `code.jsonl` |
+| Метрики | `uv run rd-evaluate run_dir=...` | `stage/evaluate.yaml` | `per_problem.parquet`, `results.json` |
+| Корреляции и сравнение «до → после» | `uv run rd-correlate root=...` | `stage/correlate.yaml` | `<root>/analysis/` |
+| Concordance мер на наборах с известным числом подходов | `uv run rd-approaches run_dir=...` | `stage/approaches.yaml` | `concordance.csv`, `concordance_per_problem.parquet`, `concordance.json` |
+| Проверка reader и экстрактора (GPU) | `uv run rd-run name=e1 run_dir=...` | `stage/replay_diagnostics.yaml` | `replay.jsonl` при `dry_run=false` |
 
 Метрики считаются только по сохранённым артефактам — новую метрику можно посчитать на
 старых сэмплах. Метрика, которой не хватает артефакта (`greedy`, `steps`, `logprobs`),
@@ -23,16 +40,16 @@
 
 | Группа | Что | Класс |
 |---|---|---|
-| `benchmark/` | бенчмарк с HF Hub; `approaches` — задачи × планы подходов (Lee et al.) | `benchmarks.HFBenchmark`, `benchmarks.ApproachBenchmark` |
+| `benchmark/` | бенчмарк с HF Hub, включая задачи × планы Lee et al. | `sampling.benchmarks` |
 | `model/` | карточка модели: путь, окно, лимит ответа, линия обучения (`family`, `stage`) и свой промпт | — (данные) |
-| `prompt/` | шаблон промпта (подключается из карточки модели в `model.prompt`) | `prompts.PromptTemplate` |
-| `sampling/`, `greedy/` | параметры прохода генерации | `engine.SamplingConfig` |
+| `prompt/` | шаблон промпта из карточки модели в `model.prompt` | `sampling.prompts.PromptTemplate` |
+| `sampling/`, `greedy/` | параметры прохода генерации | `sampling.engine.SamplingConfig` |
 | `grader/` | проверка ответов | `grading.MathVerifyGrader` |
 | `encoder/` | модель эмбеддингов (`encoder`, `rpd_encoder`) | `metrics.embedding.SentenceEncoder` |
 | `metrics/` | набор метрик: `id: {_target_: ...}` | `metrics.capability.*`, `metrics.diversity.*` |
-| `analysis/` | что с чем коррелировать | `analysis.CorrelationAnalysis` |
-| `paired/` | какие метрики сравнивать «до → после» внутри семьи | `analysis.PairedComparison` |
-| `experiment/` | готовый эксперимент (`# @package _global_`), обычно sweep по моделям | — |
+| `analysis/` | что с чем коррелировать | `analysis.correlations.CorrelationAnalysis` |
+| `paired/` | какие метрики сравнивать «до → после» внутри семьи | `analysis.correlations.PairedComparison` |
+| `experiment/` | состав эксперимента, ссылка на общие этапы и параметры sweep | — |
 
 ## Примеры
 
@@ -86,7 +103,7 @@ uv run rd-correlate root=experiments/llm analysis=llm paired=llm
 
 Новая мера: `metrics/<имя>.yaml`, `analysis/<имя>.yaml` и `paired/<имя>.yaml`, те же три команды
 (`rd-steps` — только если мере нужна разметка LLM; новая разметка — `annotator/<имя>.yaml` и
-класс-наследник `steps.Annotator`).
+класс-наследник `annotation.steps.Annotator`).
 
 Новая модель, бенчмарк, промпт или метрика — новый yaml в своей группе (для метрики —
 ещё класс-наследник `ProblemMetric`). Итоговый конфиг каждого шага Hydra кладёт в папку

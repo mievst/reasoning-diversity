@@ -1,7 +1,7 @@
 # Изменения метрик в парах «до → после» внутри линии обучения.
 # Пары строятся по family/stage из карточек моделей: опора — первая найденная стадия из
 # reference_stages, с ней сравниваются остальные модели семьи. Явные пары — pairs: [[до, после], ...]
-_target_: reasoning_diversity.analysis.PairedComparison
+_target_: reasoning_diversity.analysis.correlations.PairedComparison
 metrics:
   # возможности
   - pass@1

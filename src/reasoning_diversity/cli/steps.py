@@ -1,6 +1,6 @@
 """Шаг 1.5 (GPU): разметка сэмплов через LLM → steps.jsonl (RPD) и code.jsonl (код, H1).
 
-Одна модель на все разметки (``annotators`` в configs/steps.yaml): веса грузятся один раз.
+Одна модель на все разметки (``annotators`` в configs/stage/steps.yaml): веса грузятся один раз.
 
 Пример:
     uv run rd-steps run_dir=experiments/dapo_wave1           # все прогоны внутри папки
@@ -18,16 +18,16 @@ import hydra
 from hydra.utils import instantiate
 from omegaconf import DictConfig
 
+from reasoning_diversity.analysis.paraphrases import generate, reannotate_code, select_pairs
 from reasoning_diversity.cli import CONFIG_DIR
 from reasoning_diversity.cli.evaluate import load_run
-from reasoning_diversity.paraphrases import generate, reannotate_code, select_pairs
 from reasoning_diversity.records import read_jsonl, write_annotations
-from reasoning_diversity.weights import model_weights
+from reasoning_diversity.sampling.weights import model_weights
 
 log = logging.getLogger(__name__)
 
 
-@hydra.main(version_base="1.3", config_path=CONFIG_DIR, config_name="steps")
+@hydra.main(version_base="1.3", config_path=CONFIG_DIR, config_name="stage/steps")
 def main(cfg: DictConfig) -> None:
     """Разметить прогон или все прогоны внутри папки."""
     runs = sorted(p.parent for p in Path(cfg.run_dir).rglob("samples.jsonl"))

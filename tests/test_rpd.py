@@ -1,6 +1,8 @@
 import numpy as np
 import pytest
 
+from reasoning_diversity.annotation.rpd_prompt import RPD_SUMMARY_PROMPT
+from reasoning_diversity.annotation.steps import extract_boxed_json, parse_steps
 from reasoning_diversity.metrics.rpd import (
     rpd_distance,
     rpd_matrix,
@@ -8,8 +10,6 @@ from reasoning_diversity.metrics.rpd import (
     rpd_score,
     select_diverse,
 )
-from reasoning_diversity.rpd_prompt import RPD_SUMMARY_PROMPT
-from reasoning_diversity.steps import extract_boxed_json, parse_steps
 
 E = np.eye(4)  # четыре ортогональных «шага»
 

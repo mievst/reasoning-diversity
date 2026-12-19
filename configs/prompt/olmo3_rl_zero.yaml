@@ -2,7 +2,7 @@
 # котором её обучали из базы), отрисованный вокруг нашего boxed_chat. База OLMo-3 своего chat
 # template не имеет, поэтому подаём этот текст как есть: у пары «база → RL-Zero» одинаковый вход.
 # Проверка: tests/test_pipeline.py::test_olmo3_base_prompt_matches_rl_zero.
-_target_: reasoning_diversity.prompts.PromptTemplate
+_target_: reasoning_diversity.sampling.prompts.PromptTemplate
 template: |-
   Solve the following math problem step by step. The last line of your response should be the answer to the problem in form Answer: $Answer (without quotes) where $Answer is the answer to the problem.
 

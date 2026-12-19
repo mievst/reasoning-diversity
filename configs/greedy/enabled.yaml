@@ -1,5 +1,5 @@
 # Жадный проход (T = 0) → greedy.jsonl: pass@1 для Potential@k, как в статье
-_target_: reasoning_diversity.engine.SamplingConfig
+_target_: reasoning_diversity.sampling.engine.SamplingConfig
 n: 1
 temperature: 0.0
 top_p: 1.0

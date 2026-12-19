@@ -1,6 +1,8 @@
 # @package _global_
 # Волна 2: 16 моделей, ответы до 8K токенов.
 # Qwen-2.5-Math-7B-SimpleRL-Zoo выложена в fp32 (30 GB), самая тяжёлая по диску.
+pipeline: dapo
+
 defaults:
   - override /sampling: dapo
   - override /greedy: enabled

@@ -1,0 +1,11 @@
+# Fixed propositions shared by both source models and all four texts of each pair.
+'297': >-
+  ∀ f : ℝ → ℝ, (∀ x y : ℝ, f (x + f y) = x + y) ↔ f = id
+'399': >-
+  ((Finset.Ico 100 1000).filter (fun n : ℕ =>
+    (n / 100 = 3 ∨ n / 10 % 10 = 3 ∨ n % 10 = 3) ∧
+    n / 100 ≠ 5 ∧ n / 10 % 10 ≠ 5 ∧ n % 10 ≠ 5)).card = 200
+'454': >-
+  ∀ a m n : ℝ, a * (4 - 2)^2 - 4 = 12 →
+    a * (m - 2)^2 - 4 = 0 → a * (n - 2)^2 - 4 = 0 →
+    n < m → m - n = 2

@@ -1,5 +1,5 @@
 # Без chat template — для базовых моделей, у которых его нет
-_target_: reasoning_diversity.prompts.PromptTemplate
+_target_: reasoning_diversity.sampling.prompts.PromptTemplate
 template: |-
   Question: {question}
   Please reason step by step, and put your final answer within \boxed{{}}.

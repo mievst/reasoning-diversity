@@ -28,7 +28,7 @@ def run_step(step: str, *args: str) -> bool:
     return subprocess.run(command, check=False).returncode == 0
 
 
-def sample_wave(wave: str, extra: list[str]) -> list[str] | None:
+def sample_wave(wave: str, extra: list[str], *, output_dir: Path | None = None) -> list[str] | None:
     """Посчитать модели волны.
 
     Returns:
@@ -36,6 +36,7 @@ def sample_wave(wave: str, extra: list[str]) -> list[str] | None:
     """
     failed = []
     in_a_row = 0
+    wave_dir = output_dir if output_dir is not None else Path("experiments") / wave
     for model in experiment_models(wave):
         print(f"===== {wave}: {model}", flush=True)
         if run_step(
@@ -44,12 +45,12 @@ def sample_wave(wave: str, extra: list[str]) -> list[str] | None:
             f"model={model}",
             "hydra.mode=RUN",
             "weights.cleanup=true",
-            f"hydra.run.dir=experiments/{wave}/{model}",
+            f"hydra.run.dir={wave_dir.as_posix()}/{model}",
             *extra,
         ):
             in_a_row = 0
             continue
-        print(f"!!!!! {model} УПАЛА, лог: experiments/{wave}/{model}/sample.log", flush=True)
+        print(f"!!!!! {model} УПАЛА, лог: {wave_dir / model / 'sample.log'}", flush=True)
         failed.append(model)
         in_a_row += 1
         if in_a_row >= MAX_FAILS_IN_A_ROW:

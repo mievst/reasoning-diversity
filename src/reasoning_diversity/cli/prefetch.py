@@ -26,7 +26,7 @@ from pathlib import Path
 from omegaconf import OmegaConf
 
 from reasoning_diversity.cli import CONFIG_DIR
-from reasoning_diversity.weights import download_model, patterns
+from reasoning_diversity.sampling.weights import download_model, patterns
 
 log = logging.getLogger(__name__)
 
@@ -48,7 +48,8 @@ def experiment_models(name: str) -> list[str]:
     params = OmegaConf.select(cfg, "hydra.sweeper.params.model")
     if params is not None:
         return [m.strip() for m in str(params).split(",") if m.strip()]
-    return [m.strip() for m in str(OmegaConf.select(cfg, "model")).split(",")]
+    model = OmegaConf.select(cfg, "model")
+    return [m.strip() for m in str(model).split(",")] if model is not None else []
 
 
 def model_repo(model: str) -> str:
@@ -62,8 +63,8 @@ def collect(experiments: list[str], extras: bool) -> list[Item]:
         Item(model_repo(m), "model", f"{e}:{m}") for e in experiments for m in experiment_models(e)
     ]
     if extras:
-        steps = OmegaConf.load(CONFIGS / "steps.yaml")
-        extractor = next(d["model"] for d in steps.defaults if "model" in d)
+        steps = OmegaConf.load(CONFIGS / "stage" / "steps.yaml")
+        extractor = next(d["/model"] for d in steps.defaults if "/model" in d)
         items.append(Item(model_repo(extractor), "model", "rd-steps"))
         for path in sorted((CONFIGS / "encoder").glob("*.yaml")):
             items.append(Item(str(OmegaConf.load(path).model), "model", f"encoder:{path.stem}"))

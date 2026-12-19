@@ -7,7 +7,7 @@ from unittest.mock import Mock
 import numpy as np
 import pytest
 
-from reasoning_diversity.code_translation import (
+from reasoning_diversity.annotation.code_translation import (
     CODE_PROMPT,
     CodeExtractor,
     CodeReview,
@@ -15,7 +15,6 @@ from reasoning_diversity.code_translation import (
     run_python,
     same_answer,
 )
-from reasoning_diversity.engine import SamplingConfig
 from reasoning_diversity.metrics.diversity import (
     CodeAst,
     CodeMatchRate,
@@ -37,6 +36,7 @@ from reasoning_diversity.records import (
     write_annotations,
     write_jsonl,
 )
+from reasoning_diversity.sampling.engine import SamplingConfig
 
 LOOP = "total = 0\nfor i in range(1, 11):\n    total += i\nprint(total)\n"
 FORMULA = "n = 10\nanswer = n * (n + 1) // 2\nprint(answer)\n"

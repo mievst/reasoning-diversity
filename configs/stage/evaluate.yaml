@@ -1,12 +1,13 @@
+# @package _global_
 # Шаг 2: метрики по сохранённым сэмплам → per_problem.parquet + results.json.
 # run_dir — папка прогона или sweep-папка (тогда считаются все прогоны внутри).
 defaults:
-  - metrics: default
+  - /metrics: default
   # Ответы перепроверяются при оценке: правила проверки меняются без нового семплирования
-  - grader: math_verify
-  - encoder@encoder: embeddinggemma2
-  - encoder@rpd_encoder: embeddinggemma2
-  - annotate: lite   # сколько сэмплов размечено для metrics=llm; annotate=full — 16
+  - /grader: math_verify
+  - /encoder@encoder: embeddinggemma2
+  - /encoder@rpd_encoder: embeddinggemma2
+  - /annotate: lite   # сколько сэмплов размечено для metrics=llm; annotate=full — 16
   - _self_
 
 run_dir: ???

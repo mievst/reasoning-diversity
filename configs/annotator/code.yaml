@@ -1,10 +1,10 @@
 # Перевод решения в Python тем же методом + исполнение и сверка с ответом трассы (H1).
 # Параметры генерации — как у шагов RPD: обе разметки от одной модели и сравнимы
-_target_: reasoning_diversity.code_translation.CodeExtractor
+_target_: reasoning_diversity.annotation.code_translation.CodeExtractor
 filename: ${oc.select:code_protocol.annotation_file,code.jsonl}
 review: ${oc.select:code_protocol.review,null}
 sampling:
-  _target_: reasoning_diversity.engine.SamplingConfig
+  _target_: reasoning_diversity.sampling.engine.SamplingConfig
   n: 1
   temperature: 0.1
   top_p: 0.95

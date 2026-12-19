@@ -1,0 +1,6 @@
+workflow:
+  audit:
+    command: e1_audit
+    args:
+      - raw_dir=${run_dir}
+      - hydra.run.dir=${out_dir}

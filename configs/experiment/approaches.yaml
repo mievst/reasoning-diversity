@@ -4,6 +4,9 @@
 #   uv run rd-steps run_dir=experiments/<sweep> annotate=all
 #   uv run rd-approaches run_dir=experiments/<sweep>
 # Модели — с пост-трейном: базовые плану следуют плохо, и метки подходов были бы неверны.
+
+pipeline: approaches
+
 defaults:
   - override /benchmark: approaches
   - override /sampling: approaches
