@@ -1,0 +1,28 @@
+{
+  "git_commit": "c27a3e48df6b087d02ee3e85faa9a9eeee2b4bbd-dirty",
+  "model": "qwen3.5_0.8b",
+  "model_path": "Qwen/Qwen3.5-0.8B",
+  "family": "qwen3.5-0.8b",
+  "stage": "post-trained",
+  "benchmark": "math500",
+  "num_problems": 500,
+  "sampling": {
+    "_target_": "reasoning_diversity.engine.SamplingConfig",
+    "n": 64,
+    "temperature": 0.9,
+    "top_p": 1.0,
+    "top_k": -1,
+    "max_new_tokens": 8192,
+    "logprobs": 0
+  },
+  "greedy": {
+    "_target_": "reasoning_diversity.engine.SamplingConfig",
+    "n": 1,
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "top_k": -1,
+    "max_new_tokens": 8192,
+    "logprobs": 0
+  },
+  "logprobs_mode": "processed_logprobs"
+}

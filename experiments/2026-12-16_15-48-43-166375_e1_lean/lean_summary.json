@@ -1,0 +1,21 @@
+{
+  "pairs": 6,
+  "attempts": 24,
+  "statuses": {
+    "lean_error": 11,
+    "truncated": 12,
+    "verified": 1
+  },
+  "verification_rate": 0.041666666666666664,
+  "complete_verified_pairs": 0,
+  "metrics": {
+    "tactics": {
+      "pairs": 0,
+      "concordance": null
+    },
+    "premises": {
+      "pairs": 0,
+      "concordance": null
+    }
+  }
+}

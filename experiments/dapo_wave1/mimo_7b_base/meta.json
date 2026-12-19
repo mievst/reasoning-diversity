@@ -1,0 +1,28 @@
+{
+  "git_commit": "c27a3e48df6b087d02ee3e85faa9a9eeee2b4bbd-dirty",
+  "model": "mimo_7b_base",
+  "model_path": "XiaomiMiMo/MiMo-7B-Base",
+  "family": "mimo-7b",
+  "stage": "base",
+  "benchmark": "math500",
+  "num_problems": 500,
+  "sampling": {
+    "_target_": "reasoning_diversity.engine.SamplingConfig",
+    "n": 64,
+    "temperature": 0.9,
+    "top_p": 1.0,
+    "top_k": -1,
+    "max_new_tokens": 8192,
+    "logprobs": 0
+  },
+  "greedy": {
+    "_target_": "reasoning_diversity.engine.SamplingConfig",
+    "n": 1,
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "top_k": -1,
+    "max_new_tokens": 8192,
+    "logprobs": 0
+  },
+  "logprobs_mode": "processed_logprobs"
+}

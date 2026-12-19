@@ -1,0 +1,53 @@
+{
+  "num_problems": 500,
+  "num_samples_per_problem": 64,
+  "accuracy": 0.8641875,
+  "truncated_frac": 0.1370625,
+  "mean_num_tokens": 2573.46875,
+  "artifacts": [
+    "greedy",
+    "logprobs"
+  ],
+  "metrics": {
+    "pass@1": 0.8641875,
+    "pass@16_n16": 0.958,
+    "pass@64": 0.974,
+    "potential@16_n16": 0.704225352112676,
+    "potential@16_sampled": 0.7150644238223747,
+    "gain@16": 0.09649942535150234,
+    "gain@16_n32:64": 0.09693815288667129,
+    "answer_rate": 0.8845625,
+    "div_equ@16": 0.672944151647369,
+    "entropy@16": 0.3573471698137182,
+    "entropy@16_correct": 0.3522460602098172,
+    "div_equ@32": 0.633017213777035,
+    "entropy@32": 0.3580814906897094,
+    "div_equ_complete": 0.6201746237343062,
+    "entropy_complete": 0.3557069676087039,
+    "entropy_correct": 0.35538387722410286,
+    "distinct_2": 0.0761127853995307,
+    "pairwise_ngram_2": 0.7198537420743893
+  },
+  "coverage": {
+    "pass@1": 500,
+    "pass@16_n16": 500,
+    "pass@64": 500,
+    "potential@16_n16": 500,
+    "potential@16_sampled": 500,
+    "gain@16": 500,
+    "gain@16_n32:64": 500,
+    "answer_rate": 500,
+    "div_equ@16": 220,
+    "entropy@16": 500,
+    "entropy@16_correct": 479,
+    "div_equ@32": 275,
+    "entropy@32": 500,
+    "div_equ_complete": 316,
+    "entropy_complete": 487,
+    "entropy_correct": 487,
+    "distinct_2": 500,
+    "pairwise_ngram_2": 500
+  },
+  "skipped": [],
+  "greedy_accuracy": 0.858
+}
